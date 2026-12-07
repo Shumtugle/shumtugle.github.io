@@ -1,6 +1,5 @@
 NAME: Shumtugle
 ROLE: Vibecoding
-LOCATION: Helsinki
 GITHUB: https://github.com/Shumtugle
 ---
 Vibecoding is the hobby: describe the thing, let the model write it, then argue with the result until it behaves. Half the work is knowing what to ask for. The other half is refusing the first answer.
@@ -155,3 +154,14 @@ KIND: tool
 Watch faces for a 408×480 band, written as short descriptions and built by a small machine that draws every bitmap, packs the file and checks it by drawing it back. Ten faces, each in English, Russian and Finnish.
 
 Every face runs live on its page: move the battery, steps, pulse and weather and watch it answer. No releases; each face is a file to download.
+===
+TITLE: machine
+META: android · library · translation
+URL: https://github.com/Shumtugle/machine
+FIBER: 18
+UPDATED: 2026-12-07
+KIND: tool
+---
+Translation without a network, for my own apps: one small native library and one Java class. Give it a model and lines of text, get them back in the other language; paragraphs split into sentences by themselves, and nothing leaves the phone.
+
+The engine and the English→Russian model are open work of others, built for a phone here; their notices ship with every app that carries them. The first app to read with it translates articles in place.
