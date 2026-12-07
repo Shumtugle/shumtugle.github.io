@@ -25,14 +25,17 @@ One or two sentences. A blank line starts a new paragraph.
 
 Optional fields:
 
-- `META:` — words joined by `·`. A part that looks like a version (`v2.9.9`, `1.04`) becomes the version badge; the rest is the kind line.
+- `META:` — words joined by `·`. A part that looks like a version (`v2.9.9`, `1.04`) becomes the version badge; the rest is the kind line (`android` is left out, nearly everything is).
 - `URL:` — the project page. A GitHub address is labelled *Source*.
 - `SOURCE:` — a second link to the code, when `URL:` is a page.
-- `FIBER:` — the card's fibre number, given once and kept. It sets the colour by the fibre code: 1–12 plain, 13–24 the same colours with a black tracer. Without it the number follows the block's position.
-- `UPDATED:` — `YYYY-MM-DD` of the last release. Shows "updated N days ago"; within two weeks the card carries a live dot. The newest date goes to the top line of the page.
-- `KIND: tool` or `KIND: toy` — which tab the card sits under. Without it, a `game` or `music` in `META:` makes it a toy.
-- `FEATURED: yes` — the card goes first and wide. Only the first such card counts.
-- `STATUS: retired` — the card leaves the list and waits under *Earlier*.
+- `LINE:` — one sentence for the row in *Everything*. Without it, the first sentence of the text.
+- `DAILY:` — a number: the project goes into *In daily use* as a large card, in that order (1 first). Keep it to the few apps actually in use.
+- `FIBER:` — the fibre number, given once and kept. It sets the colour by the fibre code: 1–12 plain, 13–24 the same colours with a black tracer. Without it the number follows the block's position.
+- `UPDATED:` — `YYYY-MM-DD` of the last release. Shows how long ago; within two weeks a live dot. *Everything* is sorted by it, freshest first.
+- `KIND: tool` or `KIND: toy` — which tab the row sits under. Without it, a `game` or `music` in `META:` makes it a toy.
+- `STATUS: retired` — the project leaves *Everything* and waits under *Earlier*.
+
+Every live project has a row in *Everything*, the daily ones too. The large card shows only the first paragraph of the text; the full story belongs on the project's own page.
 
 Block order is the order on the page. Reordering no longer recolours anything: a card that has `FIBER:` keeps its colour wherever it stands.
 
@@ -40,5 +43,6 @@ A minute after the commit the page is updated. If it still looks old, that is th
 
 ## Files
 
-- `index.html` — layout, styles and the game at the bottom. Rarely changes.
+- `index.html` — layout and styles. Rarely changes.
+- `line.html` — the small game, on a page of its own.
 - `page.txt` — everything you actually edit.

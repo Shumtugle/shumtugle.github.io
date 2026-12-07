@@ -11,6 +11,7 @@ META: android · v0.8.1
 URL: https://shumtugle.github.io/bookbinder/
 FIBER: 17
 UPDATED: 2026-11-15
+LINE: Audiobooks from a folder of sound files, with a drum to find your place.
 ---
 A simple audiobook player for Android: a book is a folder of sound files, its chapters in the order their numbers say. The place in a chapter: a wide strip that raises a drum of five-second ticks, exact near the finger, quick further off.
 The shelf: the book opened last on top, a wide bar of the whole book cut into chapters.
@@ -20,6 +21,8 @@ META: android · v2.9.9
 URL: https://shumtugle.github.io/hark/
 FIBER: 1
 UPDATED: 2026-10-13
+DAILY: 2
+LINE: A player for long recordings: lectures, audiobooks, talks.
 ---
 A player for long recordings — lectures, audiobooks, talks. It opens a folder rather than a library, and keeps your position in every file separately. In 2.9.7 the home-screen widget was rebuilt as one piece: cover on the right, everything else sized around it instead of against a measured margin.
 ===
@@ -27,6 +30,7 @@ TITLE: Meno
 META: android · v1.9.12
 URL: https://shumtugle.github.io/meno/
 FIBER: 2
+LINE: A glass card on the home screen: clock, date, weather, battery.
 ---
 A glass card for the home screen: analog clock, time, date, weather, battery. Written as hand-authored smali, with no Android Studio and no Gradle anywhere in the build.
 ===
@@ -34,6 +38,8 @@ TITLE: Jot
 META: android · v3.327.0
 URL: https://shumtugle.github.io/jot/
 FIBER: 3
+DAILY: 3
+LINE: A small image editor for quick, real work on photos.
 ---
 A small image editor that gets real work done.
 Jot is a compact Android editor for quick image work: draw, crop, add text and shapes, adjust colour, apply filters, remove parts of an image, combine pictures, and save the result.
@@ -43,6 +49,7 @@ META: android · browser · v0.78.4
 URL: https://shumtugle.github.io/nixie/
 FIBER: 4
 UPDATED: 2026-09-21
+LINE: A small browser built with the platform and nothing else.
 ---
 A small Android browser, built with the platform and nothing else. Nixie draws pages with the Android System WebView and builds its own window around it: one bar, one button, and screens of its own for everything a browser keeps.
 ===
@@ -51,6 +58,7 @@ META: android · browser · v7.7.5
 URL: https://shumtugle.github.io/saule/
 FIBER: 5
 UPDATED: 2026-09-14
+LINE: A browser that forgets by default and remembers only where told.
 ---
 An Android browser that forgets by default and agrees to remember only where you say so, one site at a time.
 ===
@@ -59,6 +67,7 @@ META: android · board of meetings · v0.3.5
 URL: https://shumtugle.github.io/fama/
 FIBER: 6
 UPDATED: 2026-10-07
+LINE: One board for meetings announced in many channels.
 ---
 One board for meetings announced in many channels. Share a channel to Fama once, and whatever it announces stands on one board, by day and by hour, with the book and the place.
 ===
@@ -68,6 +77,7 @@ URL: https://shumtugle.github.io/hazna/
 SOURCE: https://github.com/Shumtugle/hazna
 FIBER: 7
 UPDATED: 2026-10-17
+LINE: A treasury puzzle: every gem into its own sack.
 ---
 A treasury puzzle: every gem into its own sack, and the sacks are cut to the count of the stones, so nothing fits by accident. Native since 2.0, with English inside and thirteen more languages as small files to download from the page. Plays in the browser too.
 ===
@@ -75,6 +85,7 @@ TITLE: Scoorohot'78
 META: android · game · v1.2
 URL: https://shumtugle.github.io/scoorohot/
 FIBER: 8
+LINE: A retro race on a road that never ends.
 ---
 A retro racing game on a road that never ends and is never the same twice: seven countries, traffic both ways, forks, police, weather, night. Everything you see and hear is made by the game itself. A finger on the screen drives; slide to steer, drag down to brake.
 ===
@@ -82,6 +93,7 @@ TITLE: Ellipse
 META: android · home screen · v2.18.3
 URL: https://shumtugle.github.io/ellipse/
 FIBER: 9
+LINE: A home screen that is also a workshop.
 ---
 A home screen for Android that is also a workshop: icons cut from wood, steel, silk and glass, ten clock faces, a wallpaper factory, and a status strip of its own. Built and rebuilt 213 times in two weeks, in conversation.
 ===
@@ -89,6 +101,7 @@ TITLE: Clepsydra
 META: android · game · v1.01
 URL: https://shumtugle.github.io/clepsydra/
 FIBER: 10
+LINE: A round flask with a maze inside; turn it to pour the rain out.
 ---
 A round glass flask with a maze inside. Rain falls into the neck; turn the flask with one finger and let the water out of the bottom in one long pour. Every flask is a new maze, and some keep a trouble or two: bubbles to pop or to keep, pearls that open into flowers across the way, a float, a clock, snow, lava.
 ===
@@ -96,6 +109,7 @@ TITLE: Cat Piano
 META: android · music · v1.04
 URL: https://shumtugle.github.io/catpiano/
 FIBER: 11
+LINE: Four animals take turns at the keys; the music is written as it plays.
 ---
 A cat, a panda, a fox and a small dinosaur take turns at the keys. The music is written while they play, grown from nine thousand phrases of public-domain keyboard works, and no two pieces are alike. Each musician brings its own colours, hall and instrument; the keys sound under your fingers too.
 ===
@@ -105,7 +119,8 @@ URL: https://shumtugle.github.io/hora/
 SOURCE: https://github.com/Shumtugle/hora
 FIBER: 12
 UPDATED: 2026-11-15
-FEATURED: yes
+DAILY: 1
+LINE: A voice for books, notifications and talk, all on the phone.
 ---
 A voice for the phone. Eight voices, each with a face and a name, read books aloud: your own, or free classics taken from libraries inside the app. They read new messages into your own headphones, and never into a car or a speaker. On the road they speak the navigator's turns and the time left, in a voice you choose for the way. Overnight, while the phone charges, any book can become an audiobook.
 
@@ -118,6 +133,7 @@ SOURCE: https://github.com/Shumtugle/pastille
 FIBER: 13
 UPDATED: 2026-10-17
 KIND: tool
+LINE: Six phrases on the home screen, one tap to the clipboard.
 ---
 Six phrases under your thumb: a line of glass on the home screen, and one tap puts a phrase on the clipboard. No window opens; the pill just floods with its colour for a moment.
 ===
@@ -128,6 +144,7 @@ SOURCE: https://github.com/Shumtugle/amalgam
 FIBER: 14
 UPDATED: 2026-10-18
 KIND: toy
+LINE: A slow puzzle about a crystal growing in a black liquid.
 ---
 A slow puzzle about a crystal growing in a black liquid: look, pluck, sink, circle and cut, and the world answers in colour and sound instead of numbers. The water on its page is the game's own, running live.
 ===
@@ -138,6 +155,7 @@ SOURCE: https://github.com/Shumtugle/hopper
 FIBER: 15
 UPDATED: 2026-10-20
 KIND: toy
+LINE: A puzzle seen from inside a bouncing drop of quicksilver.
 ---
 A puzzle seen from inside a drop of quicksilver: the drop never stops bouncing, and all you choose is where the next bounce lands. Over a black liquid and onto floating floors of bismuth, past mirages and a lilac rival racing you to the gate.
 
@@ -150,6 +168,8 @@ SOURCE: https://github.com/Shumtugle/hwt-machine
 FIBER: 16
 UPDATED: 2026-11-13
 KIND: tool
+DAILY: 4
+LINE: Watch faces written as descriptions and built by a small machine.
 ---
 Watch faces for a 408×480 band, written as short descriptions and built by a small machine that draws every bitmap, packs the file and checks it by drawing it back. Ten faces, each in English, Russian and Finnish.
 
@@ -162,6 +182,7 @@ SOURCE: https://github.com/Shumtugle/magpie
 FIBER: 18
 UPDATED: 2026-12-07
 KIND: tool
+LINE: Technical sites in one stream, read and translated on the phone.
 ---
 Bright things from technical sites, carried home: many sites and feeds read into one stream, newest first, each piece once. A piece opens on a light page in its own type, and leaves as a link, markdown, a document or an archive.
 
