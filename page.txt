@@ -38,7 +38,7 @@ META: android · v0.8.1
 URL: https://shumtugle.github.io/bookbinder/
 UPDATED: 2026-11-15
 BAND: #c74117 #fff6ea
-SHOT: bookbinder.webp 192 192
+SHOT: bookbinder.webp 400 340
 ---
 An audiobook player for plain folders of sound files, with the chapters in the order their numbers say. To find a place, pull up a drum of five-second ticks: exact near the finger, quick further off.
 ===
