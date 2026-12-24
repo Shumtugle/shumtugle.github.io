@@ -87,7 +87,7 @@
     var newest = list.filter(function (p) { return day(p.updated); })
       .sort(function (a, b) { return a.updated < b.updated ? 1 : -1; })[0];
     var st = (top.stage || '').split('|'), dir = /^[a-z0-9-]+$/.test(st[0].trim()) ? st[0].trim() : '';
-    return '<header' + (dir ? ' class="live" data-stage="' + dir + '"' : '') + '><div class="top">' + (dir ? '<img class="poster" src="' + dir + '/poster.webp" alt="" width="1366" height="700">' : '') + '<p class="who"><b>' + esc(top.name) + '</b>' +
+    return '<header' + (dir ? ' class="live" data-stage="' + dir + '"' : '') + '><div class="top">' + (dir ? '<div class="hall"><img src="' + dir + '/poster.webp" alt="" width="1366" height="700"></div>' : '') + '<p class="who"><b>' + esc(top.name) + '</b>' +
       (web(top.github) ? '<a href="' + esc(top.github) + '">GitHub</a>' : '') + '</p><h1>' + esc(top.head) + '</h1>' + (top.sub ? '<p class="sub">' + esc(top.sub) + '</p>' : '') +
       (dir ? '<a class="enter" href="' + dir + '/">' + esc((st[1] || 'Play').trim()) + '</a>' : '') + '</div><div class="pick" role="group" aria-label="Choose what to show"><button type="button" aria-pressed="true" data-for="">Everything</button>' + top.fors.map(function (f) {
         var q = f.split('|');
