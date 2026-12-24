@@ -1,6 +1,7 @@
 NAME: Shumtugle
 GITHUB: https://github.com/Shumtugle
 HEAD: What should your phone do?
+SUB: Small apps, games and watch faces.
 FOR: read | Read and listen
 FOR: day | Get through the day
 FOR: web | Find things out

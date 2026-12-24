@@ -87,8 +87,8 @@
     var newest = list.filter(function (p) { return day(p.updated); })
       .sort(function (a, b) { return a.updated < b.updated ? 1 : -1; })[0];
     return '<header><p class="who"><b>' + esc(top.name) + '</b>' +
-      (web(top.github) ? '<a href="' + esc(top.github) + '">GitHub</a>' : '') + '</p><h1>' + esc(top.head) + '</h1>' +
-      '<div class="pick" role="group" aria-label="Choose what to show">' + top.fors.map(function (f) {
+      (web(top.github) ? '<a href="' + esc(top.github) + '">GitHub</a>' : '') + '</p><h1>' + esc(top.head) + '</h1>' + (top.sub ? '<p class="sub">' + esc(top.sub) + '</p>' : '') +
+      '<div class="pick" role="group" aria-label="Choose what to show"><button type="button" aria-pressed="true" data-for="">Everything</button>' + top.fors.map(function (f) {
         var q = f.split('|');
         return '<button type="button" aria-pressed="false" data-for="' + esc(q[0].trim()) + '">' + esc((q[1] || q[0]).trim()) + '</button>';
       }).join('') + '</div></header><main>' + list.map(band).join('') + '</main><footer><p>' + esc(top.text) + '</p><p>' +

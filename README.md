@@ -24,6 +24,7 @@ Two or three sentences: what it does.
 
 - `===` on its own line separates blocks, `---` separates the header from the text. The first block is the head and the foot of the page.
 - `ASK:` is the line in large type. Without it the title stands there.
+- `SUB:` in the first block is the line under the question.
 - `FOR:` is one of the groups named in the first block.
 - `META:` only the part that looks like a version is shown.
 - `URL:` is the project page, `SOURCE:` the code, `PLAY:` a version that runs in the browser.
