@@ -114,11 +114,11 @@ LINE: Four animals take turns at the keys; the music is written as it plays.
 A cat, a panda, a fox and a small dinosaur take turns at the keys. The music is written while they play, grown from nine thousand phrases of public-domain keyboard works, and no two pieces are alike. Each musician brings its own colours, hall and instrument; the keys sound under your fingers too.
 ===
 TITLE: Hora
-META: android · voice · v1.8.1
+META: android · voice · v1.9.5
 URL: https://shumtugle.github.io/hora/
 SOURCE: https://github.com/Shumtugle/hora
 FIBER: 12
-UPDATED: 2026-11-15
+UPDATED: 2026-12-07
 DAILY: 1
 LINE: A voice for books, notifications and talk, all on the phone.
 ---
@@ -176,7 +176,7 @@ Watch faces for a 408×480 band, written as short descriptions and built by a sm
 Every face runs live on its page: move the battery, steps, pulse and weather and watch it answer. No releases; each face is a file to download.
 ===
 TITLE: Magpie
-META: android · reader · v0.1.11
+META: android · reader · v0.1.12
 URL: https://shumtugle.github.io/magpie/
 SOURCE: https://github.com/Shumtugle/magpie
 FIBER: 18
