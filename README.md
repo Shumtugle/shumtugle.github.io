@@ -25,6 +25,7 @@ Two or three sentences: what it does.
 - `===` on its own line separates blocks, `---` separates the header from the text. The first block is the head and the foot of the page.
 - `ASK:` is the line in large type. Without it the title stands there.
 - `SUB:` in the first block is the line under the question.
+- `STAGE:` in the first block is a folder with a small game and the words on its button. The game plays by itself as the head of the page.
 - `FOR:` is one of the groups named in the first block.
 - `META:` only the part that looks like a version is shown.
 - `URL:` is the project page, `SOURCE:` the code, `PLAY:` a version that runs in the browser.
@@ -40,4 +41,5 @@ A minute after the commit the page is updated.
 - `render.js` turns it into the page.
 - `index.html` holds the styles, the behaviour and a copy of the list for readers without scripts. `node bake.js` refreshes that copy.
 - `shots/` pictures, `fonts/` the typeface with its licence.
-- `line.html` is the small game.
+- `welcome/` is the game at the head of the page. `welcome/#show` is the same game playing by itself.
+- `line.html` is an older small game.

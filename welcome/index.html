@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warm Welcome</title>
+<meta name="description" content="A small game: this hall is your home, and men in copper helmets have come to freeze it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0708">
+<style>
+@font-face{font-family:Big;src:url(../fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0d0708;color:#f3dcc0;font:18px/1.4 Big,"Trebuchet MS",system-ui,sans-serif}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#line{position:absolute;left:0;right:0;bottom:27%;text-align:center;font-size:21px;font-weight:500;text-shadow:0 2px 0 #0d0708,0 0 12px #0d0708;opacity:0;transition:opacity .35s;pointer-events:none;padding:0 20px}
+#line.on{opacity:1}
+#gate{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:14px;padding:0 max(6%,24px) 12%;background:linear-gradient(90deg,rgba(13,7,8,.93),rgba(13,7,8,.62) 55%,rgba(13,7,8,.05))}
+#gate[hidden]{display:none}
+h1{margin:0;font-weight:700;font-size:64px;line-height:.9;letter-spacing:-.045em}
+#gate p{margin:0;max-width:25em;font-size:19px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+#go{background:#f0803c;color:#1a0c08;border:0;border-radius:6px;font-weight:700;font-size:20px;min-height:54px;padding:6px 28px}
+#mute{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;min-width:48px;min-height:48px;text-decoration:underline;text-underline-offset:.2em;opacity:.8}
+.show #gate,.show #mute,.show #line,.show #back,#back[hidden]{display:none}
+.show #view{pointer-events:none}
+#back{position:absolute;left:14px;top:10px;background:none;border:0;color:inherit;min-width:48px;min-height:48px;text-decoration:underline;text-underline-offset:.2em;opacity:.8}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="A brick hall seen through the eyes of its owner"></canvas>
+  <div id="line" role="status"></div>
+  <button id="mute" type="button">Mute</button><button id="back" type="button" hidden>Back</button>
+  <div id="gate"><h1>Warm Welcome</h1>
+    <p id="tale">This hall is your home, and you keep it warm. Men in copper helmets have been sent to freeze it. Throw fire until they thaw.</p>
+    <button id="go" type="button">Open the doors</button></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const view = $('#view'), g = view.getContext('2d');
+const rnd = (a, b) => a + Math.random() * (b - a), pickOne = a => a[Math.random() * a.length | 0];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+const ART = {
+  soldier: { src: 'art/soldier.webp', cols: 8, rows: 1 },
+  fire: { src: 'art/fire.webp', cols: 4, rows: 1 },
+  face: { src: 'art/face.webp', cols: 3, rows: 2 },     /* calm, roar, pleased, frozen, fading, tender */
+  hand: { src: 'art/hand.webp', cols: 3, rows: 1 },     /* open palm, wind-up, throw */
+  helmet: { src: 'art/helmet.webp', cols: 1, rows: 1 },
+  panel: { src: 'art/panel.webp', cols: 1, rows: 1 }
+};
+const CLOTH = ['wall', 'roof', 'floor'], TEX = {};
+const STEP1 = 0, STEP2 = 1, TURN = 2, RUN = 3, AIM = 4, HIT = 5, BARE = 6, AWAY = 7;
+
+/* ---------- the hall, as solid boxes ---------- */
+const FLOOR = -1.5, ROOF = 2.75;
+const STONE = 0, BRICK = 1, IRON = 2, WOOD = 3, BOOKS = 4, FRAME = 5, SNOW = 6, STEP = 7, PIPE = 8;
+const BOX = [
+  [-6.5, FLOOR, -2, -5.5, ROOF, 7.6, BRICK], [-6.5, FLOOR, 10.2, -5.5, ROOF, 22, BRICK], [-6.5, .95, 7.6, -5.5, ROOF, 10.2, BRICK],
+  [5.5, FLOOR, -2, 6.5, ROOF, 11.5, BRICK], [5.5, FLOOR, 14.1, 6.5, ROOF, 22, BRICK], [5.5, .95, 11.5, 6.5, ROOF, 14.1, BRICK],
+  [-10, FLOOR, 6.6, -6.5, ROOF, 7.6, BRICK], [-10, FLOOR, 10.2, -6.5, ROOF, 11.2, BRICK], [-10.6, FLOOR, 6.6, -10, ROOF, 11.2, BRICK],
+  [6.5, FLOOR, 10.5, 10, ROOF, 11.5, BRICK], [6.5, FLOOR, 14.1, 10, ROOF, 15.1, BRICK], [10, FLOOR, 10.5, 10.6, ROOF, 15.1, BRICK],
+  [-5.5, FLOOR, 21, -1.5, ROOF, 22, BRICK], [1.5, FLOOR, 21, 5.5, ROOF, 22, BRICK], [-1.5, 1.35, 21, 1.5, ROOF, 22, BRICK],
+  [-1.72, FLOOR, 20.86, -1.5, 1.57, 21, IRON], [1.5, FLOOR, 20.86, 1.72, 1.57, 21, IRON], [-1.72, 1.35, 20.86, 1.72, 1.57, 21, IRON],
+  [-2.2, FLOOR, 19.5, 2.2, -1.22, 21, STEP], [-1.8, -1.22, 20.2, 1.8, -.94, 26, STEP],
+  [-5.5, FLOOR, 12, -5.05, 1.35, 15, BOOKS], [5.38, -.35, 6.4, 5.5, 1.35, 8.6, FRAME],
+  [-5.4, FLOOR, 3.3, -4.2, -.62, 4.5, WOOD], [-5.2, -.62, 3.5, -4.5, -.05, 4.2, WOOD], [4.4, FLOOR, 9.2, 5.4, -.6, 10.2, WOOD],
+  [-5.5, 1.75, 0, -5.28, 1.97, 21, PIPE], [5.28, 1.5, 0, 5.5, 1.72, 21, PIPE]
+];
+for (const z of [5.4, 10.6, 15.8]) {
+  for (const x of [-3.3, 3.3]) BOX.push([x - .42, FLOOR, z - .42, x + .42, ROOF, z + .42, STONE], [x - .58, FLOOR, z - .58, x + .58, -1.16, z + .58, STONE], [x - .58, 2.05, z - .58, x + .58, 2.35, z + .58, STONE]);
+  BOX.push([-5.5, 2.42, z - .2, 5.5, ROOF, z + .2, IRON]);
+}
+const GRATE = [[-1.15, 4.3, 1.15, 6.3], [-1.15, 9.4, 1.15, 11.4], [-1.15, 14.6, 1.15, 16.4]];
+
+function trace(ox, oy, oz, dx, dy, dz, far, any) {
+  let t = far, hit = -1, axis = 0;
+  for (let i = 0; i < BOX.length; i++) {
+    const b = BOX[i]; let n = 1e-4, f = t, a = 0, u, v, s;
+    u = (b[0] - ox) / dx; v = (b[3] - ox) / dx; if (u > v) { s = u; u = v; v = s; } if (u > n) { n = u; a = 1; } if (v < f) f = v; if (n > f) continue;
+    u = (b[1] - oy) / dy; v = (b[4] - oy) / dy; if (u > v) { s = u; u = v; v = s; } if (u > n) { n = u; a = 2; } if (v < f) f = v; if (n > f) continue;
+    u = (b[2] - oz) / dz; v = (b[5] - oz) / dz; if (u > v) { s = u; u = v; v = s; } if (u > n) { n = u; a = 3; } if (v < f) f = v; if (n > f) continue;
+    if (!a) continue;
+    if (any) return true;
+    t = n; hit = i; axis = a;
+  }
+  return any ? false : [t, hit, axis];
+}
+/* ---------- surfaces ---------- */
+const h2 = (x, y) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+function noise(x, y) { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (h2(a, b) * (1 - s) + h2(a + 1, b) * s) * (1 - t) + (h2(a, b + 1) * (1 - s) + h2(a + 1, b + 1) * s) * t; }
+const cloud = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 7, y * 2.1) * .3 + noise(x * 4.3, y * 4.3 + 3) * .15;
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+function blocks(u, v, w, h, gap) {
+  const r = Math.floor(v / h), uu = u + (r & 1) * w / 2, c = Math.floor(uu / w), fu = uu - c * w, fv = v - r * h;
+  const e = Math.min(fu, w - fu, fv, h - fv); return { c, r, e: e < gap, top: fv > h - gap * 2.4 && e >= gap, n: h2(c + 31, r + 17) };
+}
+/* painted surfaces: mirrored at every repeat, so no seam shows; far away a smaller copy is read */
+function paint(name, u, v, size, far, gain) {
+  const m = TEX[name]; u /= size; v /= size; const lod = clamp(Math.round(Math.log2(Math.max(1, far / F * m[0].n / size))), 0, m.length - 1), t = m[lod], n = t.n;
+  const fold = a => { const k = Math.floor(a); a -= k; return Math.min(n - 1, (k & 1 ? 1 - a : a) * n | 0); }, o = (fold(v) * n + fold(u)) * 4;
+  return [t.d[o] * gain, t.d[o + 1] * gain, t.d[o + 2] * gain];
+}
+/* returns colour, and light of its own if any */
+function skin(m, x, y, z, axis) {
+  const u = axis === 1 ? z : x, v = axis === 2 ? z : y; let c;
+  const grime = cloud(u * 1.3 + 40, v * 1.3 + 11), speck = .86 + h2(Math.floor(u * 26), Math.floor(v * 26) + 900) * .28;
+  if (m === BRICK || m === STONE) {
+    c = paint('wall', m === STONE ? u + .5 : u, -v, m === STONE ? 1.9 : 1.55, z, m === STONE ? 1.45 : 1.6);
+    if (v < -1.05) c = mul(c, .8); return mul(c, .9 + grime * .25);
+  } else if (m === STEP) {
+    c = paint('floor', u, v + z, 2.2, z, 1.9);
+    if (axis === 2) c = mix(c, [190, 205, 222], clamp((z - 20.2) * .5 + grime - .4, 0, .85)); return c;
+  } else if (m === 99) {
+    const b = blocks(u, v + 9, .62, .25, .022); c = b.e ? [46, 38, 36] : mul(mix([124, 66, 48], [92, 58, 56], b.n), .78 + b.n * .4);
+    if (b.n > .93 && !b.e) c = [58, 44, 44];
+    if (grime > .56) c = mix(c, [88, 82, 74], Math.min(.75, (grime - .56) * 5));
+    c = mul(c, 1 - clamp((v - .9) * .22, 0, .5)); if (v < -1.05) c = mul(mix(c, [40, 46, 40], .5), .8);
+  } else if (m === STONE || m === STEP) {
+    const b = blocks(u + .2, v + 9, .84, .5, .025); c = b.e ? [40, 36, 40] : mul([122, 112, 108], .72 + b.n * .35); if (b.top) c = mul(c, 1.2);
+    c = mul(c, .74 + grime * .5); if (m === STEP && axis === 2) c = mix(c, [190, 205, 222], clamp((z - 20.2) * .5 + grime - .4, 0, .85));
+  } else if (m === WOOD) {
+    const p = Math.floor((axis === 2 ? x : v) / .2 + 50), e = (axis === 2 ? x : v) / .2 + 50 - p; c = e < .1 ? [28, 17, 14] : mul([112, 74, 46], .66 + h2(p, 3) * .3 + noise(u * 1.5 + p * 9, v * 14) * .3);
+  } else if (m === IRON) c = mix([74, 72, 78], [128, 66, 36], clamp(grime * 2 - .6, 0, 1));
+  else if (m === PIPE) { c = mix([116, 78, 52], [70, 92, 82], clamp(cloud(z * .8, 4) * 2.4 - .9, 0, 1)); if (z % 2.6 < .16) c = [150, 104, 66]; if (axis === 2) c = mul(c, .7); }
+  else if (m === BOOKS) {
+    const s = Math.floor((v + 1.5) / .47), fv = (v + 1.5) / .47 - s, i = Math.floor(u / .105), q = h2(i, s + 60), fu = u / .105 - i, tall = .58 + q * .3;
+    if (axis !== 1 || fv < .1 || u < 12.08 || u > 14.92) c = [70, 44, 30]; else if (fv > tall || q < .07) c = [16, 10, 10];
+    else { c = [[118, 40, 34], [52, 66, 58], [128, 92, 48], [58, 46, 74], [96, 82, 72]][q * 97 % 5 | 0]; c = mul(c, .75 + fu * .4); if (fv > tall - .16 && fv < tall - .1 || fv < .24 && fv > .19) c = [176, 136, 70]; }
+  } else if (m === FRAME) {
+    const a = (z - 6.4) / 2.2, b = (y + .35) / 1.7, e = Math.min(a, 1 - a, (b) * .8, (1 - b) * .8); c = e < .06 ? [164, 118, 54] : e < .08 ? [60, 40, 22] : null;
+    if (!c) { const hill = .34 + noise(a * 5, 2) * .2, sun = Math.hypot((a - .62) * 1.3, b - .56); c = b < hill ? mix([38, 48, 44], [70, 74, 52], noise(a * 22, b * 22)) : sun < .1 ? [236, 176, 96] : mix([176, 104, 74], [62, 66, 92], clamp((b - hill) * 1.7, 0, 1)); }
+  }
+  return mul(c, speck);
+}
+function ground(x, z) {
+  for (const q of GRATE) if (x > q[0] - .14 && x < q[2] + .14 && z > q[1] - .14 && z < q[3] + .14) {
+    if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) return { c: mix([80, 74, 74], [120, 62, 34], cloud(x * 3, z * 3)) };
+    const a = (x - q[0]) % .23, b = (z - q[1]) % .5; if (a < .085 || b < .1) return { c: [62, 50, 50] };
+    const f = cloud(x * 2.6 + 5, z * 2.6); return { c: [0, 0, 0], glow: mix([92, 14, 8], [255, 130, 40], clamp(f * 2.4 - .7, 0, 1)) };
+  }
+  if (z > 22) return { c: [200, 212, 228] };
+  return { c: mul(paint('floor', x + 1.6, z, 3.2, z * 1.6, 2), .82 + cloud(x * .8 + 9, z * .8) * .35) };
+}
+/* ---------- lights ---------- */
+const HEARTH = [0, -.35, .5];
+const COOL = [[0, .5, 23.4, 60, [130, 172, 230]], [-8.6, 1, 8.9, 13, [120, 164, 220]], [8.6, 1, 12.8, 13, [120, 164, 220]]];
+const LOW = [[0, -1.42, 5.3], [0, -1.42, 10.4], [0, -1.42, 15.5]];
+let W = 400, H = 200, VH = 160, F = 250, CY = 74, px = 2, SW = 800, SH = 400, turned = false;
+let base, warm, flat, depth, frame, buf;
+function lit(p, n, L, power, soft) {
+  const x = L[0] - p[0], y = L[1] - p[1], z = L[2] - p[2], d = Math.hypot(x, y, z), c = (x * n[0] + y * n[1] + z * n[2]) / d;
+  if (c <= 0) return 0;
+  const o = [p[0] + n[0] * .012, p[1] + n[1] * .012, p[2] + n[2] * .012];
+  if (trace(o[0], o[1], o[2], x / d + 1e-9, y / d + 1e-9, z / d + 1e-9, d - .05, true)) return 0;
+  return power * (c * .85 + .15) / (soft + d * d);
+}
+function build() {
+  const w = innerWidth, h = innerHeight; turned = h > w && !idle; SW = turned ? h : w; SH = turned ? w : h;
+  const st = $('#stage'); st.style.width = SW + 'px'; st.style.height = SH + 'px'; st.style.transform = turned ? 'translateX(' + w + 'px) rotate(90deg)' : 'none';
+  const dpr = devicePixelRatio || 1; px = Math.max(1, Math.round(SH * dpr / 280)) / dpr; W = Math.min(720, Math.round(SW / px)); H = Math.round(W * SH / SW);
+  view.width = W; view.height = H; g.imageSmoothingEnabled = false;
+  const slim = W < H * 1.3; VH = Math.round(H * (slim ? .85 : .79)); F = Math.max(W * .56, VH * 1.3); CY = Math.round(VH * (slim ? .63 : .45));
+  const N = W * VH; base = new Uint8ClampedArray(N * 3); warm = new Uint8ClampedArray(N * 3); flat = new Uint8ClampedArray(N * 3); depth = new Float32Array(N);
+  frame = g.createImageData(W, VH); buf = frame.data; buf.fill(255);
+  for (let j = 0, i = 0; j < VH; j++) for (let k = 0; k < W; k++, i++) {
+    const dx = (k + .5 - W / 2) / F + 1e-7, dy = (CY - j - .5) / F + 1e-7, plane = dy < 0 ? FLOOR / dy : ROOF / dy, r = trace(0, 0, 0, dx, dy, 1, Math.min(plane, 30), false), z = r[0], x = dx * z, y = dy * z;
+    let c, glow = null, n; depth[i] = z;
+    if (z >= 29.9) { depth[i] = 30; const s = clamp(dy * 9, 0, 1); c = [0, 0, 0]; glow = mix([150, 180, 214], [44, 62, 104], s); if (h2(k, j + 5) > .985) glow = [230, 238, 250]; n = [0, 0, -1]; }
+    else if (r[1] >= 0) { const b = BOX[r[1]], a = r[2]; n = a === 1 ? [dx > 0 ? -1 : 1, 0, 0] : a === 2 ? [0, dy > 0 ? -1 : 1, 0] : [0, 0, -1]; c = skin(b[6], x, y, z, a); }
+    else if (dy < 0) { const q = ground(x, z); c = q.c; glow = q.glow; n = [0, 1, 0]; }
+    else { c = paint('roof', z, x + .4, 3.4, z * 1.5, 2.3); n = [0, -1, 0]; }
+    let cr = .15, cg = .145, cb = .175, f = 0;
+    if (!glow) {
+      const p = [x, y, z];
+      for (const L of COOL) { const a = lit(p, n, L, L[3] * 1.7, 5) / 255; cr += a * L[4][0]; cg += a * L[4][1]; cb += a * L[4][2]; }
+      for (const L of LOW) { const a = lit(p, n, L, 1.7, .5); cr += a * 1.1; cg += a * .42; cb += a * .14; }
+      f = lit(p, n, HEARTH, 62, 24) + .13 * Math.max(0, 1 - z / 20);
+    } else { base[i * 3] = glow[0]; base[i * 3 + 1] = glow[1]; base[i * 3 + 2] = glow[2]; continue; }
+    base[i * 3] = c[0] * cr; base[i * 3 + 1] = c[1] * cg; base[i * 3 + 2] = c[2] * cb;
+    warm[i * 3] = c[0] * f * 1.12; warm[i * 3 + 1] = c[1] * f * .7; warm[i * 3 + 2] = c[2] * f * .42;
+    flat[i * 3] = c[0]; flat[i * 3 + 1] = c[1]; flat[i * 3 + 2] = c[2];
+  }
+  hearth();
+}
+/* ---------- pictures ---------- */
+const SPR = {};
+function cut(img, cols, rows) {
+  const w = img.width / cols | 0, h = img.height / rows | 0, out = [];
+  for (let i = 0; i < cols * rows; i++) {
+    const mips = [];
+    for (let s = 1; h * s > 14; s /= 1.6) {
+      const c = document.createElement('canvas'), q = (c.width = Math.max(4, Math.round(w * s)), c.height = Math.max(6, Math.round(h * s)), c.getContext('2d', { willReadFrequently: true }));
+      q.imageSmoothingQuality = 'high'; q.drawImage(img, i % cols * w, (i / cols | 0) * h, w, h, 0, 0, c.width, c.height);
+      mips.push({ w: c.width, h: c.height, d: q.getImageData(0, 0, c.width, c.height).data, c });
+    }
+    out.push(mips);
+  }
+  return out;
+}
+const draft = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.lineJoin = q.lineCap = 'round'; f(q); return c; };
+const FLASH = [];
+async function load() {
+  for (let i = 0; i < 2; i++) FLASH.push(cut(draft(96, 96, q => { q.translate(48, 48); for (const [c, l, w] of [['#4f9be0', 46, 13], ['#a9dcff', 36, 9], ['#ffffff', 22, 7]]) { q.fillStyle = c; for (let a = 0; a < 8; a++) { q.save(); q.rotate(a * .785 + i * .39); q.beginPath(); q.moveTo(-w, 0); q.lineTo(0, -l * (a % 2 ? .62 : 1)); q.lineTo(w, 0); q.fill(); q.restore(); } } }), 1, 1)[0]);
+  await Promise.all(CLOTH.map(async k => {
+    const im = new Image(); im.src = 'art/' + k + '.jpg'; await im.decode(); TEX[k] = [];
+    for (let n = 512; n >= 16; n /= 2) { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, n, n); TEX[k].push({ n, d: q.getImageData(0, 0, n, n).data }); }
+  }));
+  await Promise.all(Object.entries(ART).map(async ([k, a]) => { if (!a) return; const im = new Image(); im.src = a.src; await im.decode(); SPR[k] = cut(im, a.cols, a.rows); }));
+}
+/* ---------- drawing into the traced picture ---------- */
+const scr = (x, y, z) => [W / 2 + x / z * F, CY - y / z * F, F / z];
+function stamp(mips, sx, foot, hh, z, L, own, flip, tint) {
+  let m = mips[0]; for (const q of mips) if (q.h >= hh * .95) m = q;
+  const ww = hh * m.w / m.h, x0 = Math.round(sx - ww / 2), y0 = Math.round(foot - hh), x1 = Math.round(sx + ww / 2), y1 = Math.round(foot), d = m.d;
+  for (let y = Math.max(0, y0); y < Math.min(VH, y1); y++) {
+    const v = Math.min(m.h - 1, (y - y0 + .5) / (y1 - y0) * m.h | 0) * m.w;
+    for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
+      const i = y * W + x; if (depth[i] < z) continue;
+      let u = Math.min(m.w - 1, (x - x0 + .5) / (x1 - x0) * m.w | 0); if (flip) u = m.w - 1 - u;
+      const o = (v + u) * 4; if (d[o + 3] < 118) continue;
+      const p = i * 4, up = own ? 1 : .8 + .5 * (y - y0) / (y1 - y0);
+      buf[p] = d[o] * L[0] * up; buf[p + 1] = d[o + 1] * L[1] * up; buf[p + 2] = d[o + 2] * L[2] * up;
+      if (tint) { const t = tint * Math.max(0, 1 - Math.abs((y - y0) / (y1 - y0) - .3) * 3.2); buf[p] += 190 * t; buf[p + 1] += 74 * t; buf[p + 2] += 14 * t; }
+    }
+  }
+}
+function glow(x, y, z, r, k, c = [1.5, .72, .3]) {
+  const [sx, sy, s] = scr(x, y, z), R = Math.min(r * s, W);
+  for (let j = Math.max(0, sy - R | 0); j < Math.min(VH, sy + R); j++) for (let i = Math.max(0, sx - R | 0); i < Math.min(W, sx + R); i++) {
+    const n = j * W + i, zz = depth[n], X = (i - W / 2) / F * zz - x, Y = (CY - j) / F * zz - y, Z = zz - z, a = k * (1 - (X * X + Y * Y + Z * Z) / (r * r)); if (a <= 0) continue;
+    buf[n * 4] += flat[n * 3] * a * c[0]; buf[n * 4 + 1] += flat[n * 3 + 1] * a * c[1]; buf[n * 4 + 2] += flat[n * 3 + 2] * a * c[2];
+  }
+}
+/* ---------- the plate along the bottom: face, heat, helmets left behind ---------- */
+let plate, frost, slot = {}; const FULL = 10;
+function hearth() {
+  const h = H - VH, k = h / 124, src = SPR.panel[0][0].c, part = (q, a, b, x, w) => q.drawImage(src, a, 0, b - a, 124, Math.round(x), 0, Math.round(w), h);
+  const fw = Math.round(90 * k), sw = Math.round(129 * k), mid = W - fw - sw, e = Math.round(22 * k);
+  plate = draft(W, h, q => {
+    part(q, 356, 446, 0, fw);
+    const run = Math.round(82 * k); for (let x = fw + e, i = 0; x < W - sw - e; x += run, i++) { q.save(); q.translate(x + (i & 1 ? run : 0), 0); if (i & 1) q.scale(-1, 1); part(q, 470, 552, 0, run); q.restore(); }
+    part(q, 446, 468, fw, e); part(q, 632, 654, W - sw - e, e); part(q, 227, 356, W - sw, sw);
+  });
+  slot = { face: [7 * k, 24 * k, 74 * k, 77 * k], heat: [fw + 10 * k, 28 * k, mid - 18 * k, 69 * k], score: [W - sw + 10 * k, 28 * k, 110 * k, 69 * k] };
+  frost = draft(W, VH, q => {
+    const im = q.createImageData(W, VH), a = im.data; for (let y = 0; y < VH; y++) for (let x = 0; x < W; x++) {
+      const e = Math.min(x, W - x, y, VH - y) / VH, n = cloud(x * .06, y * .06) * .5 + Math.abs(noise(x * .11 + 30, y * .11) - .5) * .9, v = clamp((.2 - e + n * .3 - .15) * 5, 0, 1), o = (y * W + x) * 4;
+      const c = noise(x * .3, y * .3); a[o] = 150 + c * 90; a[o + 1] = 196 + c * 56; a[o + 2] = 230 + c * 25; a[o + 3] = Math.round(v * 5) / 5 * 235;
+    }
+    q.putImageData(im, 0, 0);
+  });
+}
+const pick = (m, h) => { let r = m[0]; for (const q of m) if (q.h >= h * .95) r = q; return r.c; };
+function drawHearth() {
+  const y0 = VH, t = S.t; let [x, y, w, h] = slot.face;
+  g.fillStyle = `rgb(${mix([14, 14, 20], [86, 30, 14], clamp(S.fire / FULL, 0, 1)).map(Math.round)})`; g.fillRect(Math.floor(x), y0 + Math.floor(y), Math.ceil(w), Math.ceil(h));
+  const f = S.fire < 2.5 ? 4 : t - S.hurt < .6 ? 3 : t - S.threw < .3 ? 1 : t - S.gave < 1.6 ? 5 : t - S.gave < 3.6 ? 2 : 0, hh = h * 1.02;
+  g.drawImage(pick(SPR.face[f], hh), Math.round(x + w / 2 - hh / 2), Math.round(y0 + y + h - hh + (t - S.hurt < .2 ? rnd(-1, 1) : 0)), Math.round(hh), Math.round(hh));
+  g.drawImage(plate, 0, y0);
+  [x, y, w, h] = slot.heat; const N = w > h * 5 ? FULL : 5, cell = w / N, s = Math.min(cell * 1.05, h * .98);
+  for (let i = 0; i < N; i++) {
+    const k = clamp(S.fire * N / FULL - i, 0, 1), cx = x + cell * (i + .5), cy = y0 + y + h * .54;
+    g.fillStyle = '#171213'; oval(cx, cy + s * .06, s * .3, s * .3); g.fillStyle = '#2b2021'; oval(cx, cy + s * .04, s * .22, s * .22);
+    if (k > .04) { const q = s * (.42 + .58 * k); g.fillStyle = `rgba(255,120,30,${.13 * k})`; oval(cx, cy, s * .62, s * .5); g.drawImage(pick(SPR.fire[(t * 10 + i * 1.7 | 0) % 4], q), Math.round(cx - q / 2), Math.round(cy - q * .54), Math.round(q), Math.round(q)); }
+  }
+  [x, y, w, h] = slot.score; const z = h * .82; g.drawImage(pick(SPR.helmet[0], z), Math.round(x + w * .06), Math.round(y0 + y + h * .1), Math.round(z), Math.round(z));
+  g.fillStyle = '#f3dcc0'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(h * .62) + 'px Big, sans-serif'; g.fillText(S.won, Math.round(x + w * .06 + z * 1.08), Math.round(y0 + y + h * .54), w - z * 1.2);
+}
+const oval = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
+
+/* ---------- sound: everything is a small synthesizer, and effects play in the key of the tune ---------- */
+let ac = null, out = null, echo = null, quiet = false, beat = 0, due = 0, push = 1;
+const CHORD = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]], hz = n => 440 * 2 ** ((n - 69) / 12);
+function rig(ctx) {
+  ac = ctx; out = ac.createGain(); out.gain.value = quiet ? 0 : .8; const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; out.connect(c).connect(ac.destination);
+  echo = ac.createGain(); echo.gain.value = .34; const d = ac.createDelay(1), f = ac.createGain(), l = ac.createBiquadFilter(); d.delayTime.value = 60 / 104 * .75; f.gain.value = .38; l.frequency.value = 2400; echo.connect(d).connect(l).connect(out); l.connect(f).connect(d);
+}
+function synth(t, from, to, len, o = {}) {
+  if (!ac) return; const v = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = o.q || 4; f.frequency.setValueAtTime(o.cut || 2500, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, o.cut2 || o.cut || 2500), t + len);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime((o.vol || .1) * push, t + (o.rise || .006)); v.gain.exponentialRampToValueAtTime(.0001, t + len);
+  for (const d of o.wide ? [-o.wide, o.wide] : [0]) { const s = ac.createOscillator(); s.type = o.type || 'sawtooth'; s.detune.value = d; s.frequency.setValueAtTime(from, t); if (to !== from) s.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len * (o.bend || 1)); s.connect(f); s.start(t); s.stop(t + len + .02); }
+  f.connect(v); v.connect(out); if (o.echo) v.connect(echo);
+}
+let grit = null;
+function hush(t, len, vol, kind, a, b) {
+  if (!ac) return; if (!grit || grit.sampleRate !== ac.sampleRate) { grit = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = grit.getChannelData(0); for (let i = 0, h = 0; i < d.length; i++) { if (i % 3 === 0) h = Math.random() * 2 - 1; d[i] = h; } }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = grit; s.loop = true; f.type = kind; f.Q.value = 1.5; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + len);
+  v.gain.setValueAtTime(vol * push, t); v.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f).connect(v).connect(out); s.start(t, Math.random() * .5); s.stop(t + len);
+}
+/* sixteen steps a bar, one chord a bar; layers join as the evening gets busier, the filter opens with the heat */
+function step(n, t, busy, heat) {
+  const i = n % 16, c = CHORD[(n / 16 | 0) % 4], q = 60 / 104 / 4, open = 300 + heat * 900;
+  const walk = [0, 0, 12, 0, 0, 12, 0, 7][i >> 1]; if (i % 2 === 0) synth(t, hz(c[0] - 12 + walk), hz(c[0] - 12 + walk), q * 1.7, { vol: .25, cut: open * 1.6, cut2: open * .4, q: 7, wide: 6 });
+  if (i === 0) for (const k of c) synth(t, hz(k + 12), hz(k + 12), q * 15, { vol: .022, cut: open * .7, cut2: open * 1.7, wide: 11, rise: .5, q: 1 });
+  if (i % 8 === 0 || (busy > 2 && i === 10)) synth(t, 135, 42, .2, { type: 'sine', vol: .27, bend: .4, cut: 4000 });
+  if (busy > 0 && i % 8 === 4) { hush(t, .17, .13, 'bandpass', 1900, 1100); synth(t, 210, 120, .1, { type: 'triangle', vol: .12 }); }
+  if (busy > 1 && i % 2 === 0) hush(t, .035, i % 4 === 2 ? .05 : .025, 'highpass', 7000, 7000);
+  if (busy > 1) { const a = [0, 1, 2, 1, 2, 0, 2, 1][(n + (n >> 3)) % 8]; synth(t, hz(c[a] + 24), hz(c[a] + 24), q * .9, { type: 'square', vol: .026, cut: open * 2.4, echo: true }); }
+}
+function music() {
+  if (!ac || S.mode !== 'play') return; if (due < ac.currentTime - .3) due = ac.currentTime + .06;
+  while (due < ac.currentTime + .14) { step(beat++, due, Math.min(3, S.night - 1 + (S.men.length > 3)), clamp(S.fire / FULL, .05, 1)); due += 60 / 104 / 4; }
+}
+const now = () => ac ? ac.currentTime + .005 : 0, key = () => CHORD[(Math.max(0, beat - 1) / 16 | 0) % 4];
+const sfx = {
+  toss: () => { const t = now(); synth(t, 190, 760, .2, { vol: .13, cut: 700, cut2: 3600, wide: 14, q: 8 }); hush(t, .22, .1, 'bandpass', 500, 2600); },
+  burst: () => { const t = now(); synth(t, 240, 38, .34, { type: 'square', vol: .2, cut: 1700, cut2: 120, bend: .5 }); hush(t, .26, .17, 'lowpass', 2600, 200); },
+  dent: () => { const t = now(), c = key(); synth(t, hz(c[0] + 12), hz(c[0] + 12), .16, { type: 'square', vol: .07, echo: true }); synth(t + .09, hz(c[1] + 12), hz(c[1] + 12), .2, { type: 'square', vol: .07, echo: true }); },
+  thaw: () => { const t = now(), c = key(); [0, 1, 2, 3, 4, 5].forEach(i => { const n = c[i % 3] + 12 * (1 + (i / 3 | 0)); synth(t + i * .075, hz(n), hz(n), .42, { type: 'triangle', vol: .15, cut: 5000, echo: true }); }); },
+  aim: () => { const t = now(); synth(t, 988, 988, .06, { type: 'square', vol: .035 }); synth(t + .1, 988, 988, .06, { type: 'square', vol: .035 }); },
+  cold: () => { const t = now(); synth(t, 2100, 260, .2, { type: 'square', vol: .06, cut: 6000, cut2: 900, wide: 25, echo: true }); hush(t, .13, .1, 'highpass', 5200, 2400); },
+  more: () => { const t = now(), c = CHORD[beat / 16 % 4 | 0]; synth(t, hz(c[0] - 12), hz(c[0] - 12), 1.5, { vol: .16, cut: 200, cut2: 2600, wide: 16, rise: .4, q: 6 }); },
+  end: () => { const t = now(); synth(t, 220, 27, 2.2, { vol: .24, cut: 2200, cut2: 90, wide: 20 }); hush(t, 1.8, .1, 'lowpass', 1800, 100); }
+};
+
+for (const k in sfx) { const f = sfx[k]; sfx[k] = () => { push = { aim: 2.4, thaw: 1.7, more: 1.5, end: 1.4 }[k] || 3.4; f(); push = 1; }; }
+
+/* ---------- the evening ---------- */
+let idle = location.hash === '#show', seen = true;   /* idle: the hall plays by itself, silently, as a picture on another page */
+const S = { mode: 'gate', t: 0, fire: 10, won: 0, night: 0, men: [], balls: [], bits: [], queue: 0, wait: 0, threw: -9, gave: -9, hurt: -9, cold: 0, side: 0, hand: [-9, -9] };
+const SOFT = ['It is warm in here.', 'I had orders.', 'Nobody said you lived here.', 'My hands have stopped shaking.', 'Is there a chair?', 'I have not been warm since autumn.', 'They told us it was a monster.', 'Keep it burning.'];
+let lineT = 0; function say(t, len = 2.6) { $('#line').textContent = t; $('#line').classList.add('on'); lineT = len; }
+const DOORS = [{ from: [0, 22.4], via: [[0, 18.6]] }, { from: [-8.8, 8.9], via: [[-4.6, 8.9]] }, { from: [8.8, 12.8], via: [[4.6, 12.8]] }];
+const SPOTS = [[-1.5, 4.7], [1.5, 5], [.1, 6.4], [-1.8, 7.8], [1.9, 7.9], [-4.4, 7.4], [4.5, 7.9], [-1.5, 10.4], [1.6, 11]];
+const ground3 = (x, z) => z > 20.2 && Math.abs(x) < 1.8 ? -.94 : z > 19.5 && Math.abs(x) < 2.2 ? -1.22 : FLOOR;
+function wave() { S.night++; S.queue = 2 + S.night * 2; S.wait = 1.4; if (S.night > 1) sfx.more(), say(['', 'More of them.', 'They have found the side doors.', 'They are not giving up.'][Math.min(3, S.night - 1)]); }
+function enter() {
+  const d = DOORS[S.night < 3 ? 0 : Math.random() * 3 | 0], tough = S.night < 2 ? 1 : 1 + (Math.random() < .5) + (S.night > 3 && Math.random() < .4);
+  S.men.push({ x: d.from[0] + rnd(-.4, .4), z: d.from[1], path: d.via.map(p => [...p]), v: rnd(1.5, 1.95) + S.night * .07, step: rnd(0, 1), left: tough, mode: 'walk', t: 0, heat: 0, flash: -9, dx: 0, dz: -1 });
+}
+function spot(m) { const free = SPOTS.filter(s => !S.men.some(o => o !== m && o.goal === s)); m.goal = pickOne(free.length ? free : SPOTS); route(m, m.goal[0], m.goal[1]); }
+/* pillars stand in two rows: cross a row only halfway between them */
+function route(m, x, z) { const side = q => q < -3.3 ? -1 : q > 3.3 ? 1 : 0; m.path = []; if (side(m.x) !== side(x)) { const gaps = [8, 13.2, 18.2], q = gaps.reduce((a, b) => Math.abs(b - m.z) < Math.abs(a - m.z) ? b : a); m.path.push([m.x, q], [x, q]); } m.path.push([x, z]); }
+function start() {
+  if (idle) { Object.assign(S, { mode: 'play', fire: 8, won: 0, night: 0, men: [], balls: [], bits: [], cold: 0, hand: [-9, -9] }); wave(); S.wait = 0; return; }
+  Object.assign(S, { mode: 'play', fire: 10, won: 0, night: 0, men: [], balls: [], bits: [], cold: 0, threw: -9, gave: -9, hurt: -9, hand: [-9, -9] }); $('#gate').hidden = true;
+  try { if (!ac) rig(new (window.AudioContext || window.webkitAudioContext)()); ac.resume(); } catch (e) { ac = null; }
+  beat = 0; due = 0; wave();
+}
+function end() {
+  S.mode = 'gate'; sfx.end(); $('h1').textContent = 'Frozen'; $('#go').textContent = 'Warm it up again';
+  $('#tale').textContent = S.won ? (S.won === 1 ? 'One man' : S.won + ' men') + ' went home warm. The hall did not.' : 'Nobody went home warm.'; $('#gate').hidden = false; $('#line').classList.remove('on');
+}
+function toss(sx, sy) {
+  if (S.mode !== 'play' || S.t - S.threw < .2 || S.t - S.hand[S.side] < .5) return;
+  const from = [S.side ? -.62 : .62, -.5, 1.25]; S.hand[S.side] = S.threw = S.t; S.side ^= 1; S.fire = Math.max(.3, S.fire - .3); sfx.toss();
+  let who = null; for (const m of S.men) { if (m.mode === 'bare' || m.mode === 'leave') continue; const [x, y, s] = scr(m.x, ground3(m.x, m.z), m.z); if (Math.abs(sx - x) < Math.max(.5 * s, 11) && sy < y + 4 && sy > y - Math.max(1.95 * s, 24) && !trace(0, 0, 0, m.x / m.z + 1e-7, 1e-7, 1, m.z - .3, true) && (!who || m.z < who.z)) who = m; }
+  const dx = (sx - W / 2) / F + 1e-7, dy = (CY - sy) / F + 1e-7, far = trace(0, 0, 0, dx, dy, 1, Math.min(dy < 0 ? FLOOR / dy : ROOF / dy, 24), false)[0] - .15;
+  const z = who ? who.z : far; S.balls.push({ who, a: -.35, len: .2 + z * .05, from, to: who ? null : [dx * z, dy * z, z] });
+}
+function sparks(x, y, z, n, v) { for (let i = 0; i < n; i++) S.bits.push({ x, y, z, vx: rnd(-v, v), vy: rnd(0, v * 1.5), vz: rnd(-v, v), life: rnd(.4, 1.2) }); }
+function land(h) {
+  const m = h.who, p = m ? [m.x, ground3(m.x, m.z) + 1.25, m.z - .1] : h.to; sparks(...p, 16, 1.4); sfx.burst();
+  if (!m || m.mode === 'bare' || m.mode === 'leave') return;
+  m.left--; m.heat = 1; m.t = 0;
+  if (m.left > 0) { m.mode = 'hit'; sfx.dent(); return; }
+  m.mode = 'turn'; S.won++; S.gave = S.t; S.fire = Math.min(FULL, S.fire + 1.15); say(pickOne(SOFT)); sfx.thaw();
+}
+function move(m, dt, v) {
+  const p = m.path[0]; if (!p) return true; const x = p[0] - m.x, z = p[1] - m.z, d = Math.hypot(x, z); if (d < .08) { m.path.shift(); return !m.path.length; }
+  m.dx += (x / d - m.dx) * Math.min(1, dt * 9); m.dz += (z / d - m.dz) * Math.min(1, dt * 9); m.x += x / d * Math.min(d, v * dt); m.z += z / d * Math.min(d, v * dt); m.step += v * dt; return false;
+}
+function tick(dt) {
+  S.t += dt; S.cold = Math.max(0, S.cold - dt * .42); if ((lineT -= dt) < 0) $('#line').classList.remove('on');
+  for (const b of S.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vy -= 1.6 * dt; b.life -= dt; } S.bits = S.bits.filter(b => b.life > 0);
+  for (const h of S.balls) { h.a += dt / h.len; if (h.a >= 1) land(h); } S.balls = S.balls.filter(h => h.a < 1);
+  for (const m of S.men) {
+    m.t += dt; m.heat = Math.max(m.left ? 0 : .35, m.heat - dt * .7);
+    if (m.mode === 'walk') { if (move(m, dt, m.v)) { if (!m.goal) spot(m); else { m.mode = 'aim'; m.t = 0; sfx.aim(); } } }
+    else if (m.mode === 'aim') { if (m.t > .75) { m.mode = 'spray'; m.t = 0; m.shots = 3; m.next = 0; } }
+    else if (m.mode === 'spray') {
+      if (m.shots && m.t >= m.next) { m.shots--; m.next += .42; m.flash = S.t; if (S.mode === 'play') { sfx.cold(); S.hurt = S.t; S.cold = Math.min(1, S.cold + .34); S.fire -= .42; if (S.fire <= 0) { S.fire = 0; end(); return; } } }
+      if (m.t > 1.5) { m.mode = 'walk'; m.goal = null; spot(m); }
+    } else if (m.mode === 'hit') { if (m.t > 1.3) { m.mode = 'walk'; if (!m.path.length) spot(m); } }
+    else if (m.mode === 'turn') { if (m.t > .8) { m.mode = 'bare'; m.t = 0; } }
+    else if (m.mode === 'bare') { if (m.t > 2.4) { m.mode = 'leave'; const q = rnd(-1.1, 1.1); route(m, q, 18.4); m.path.push([q, 24]); } }
+    else if (m.mode === 'leave' && move(m, dt, 1.35)) m.gone = true;
+  }
+  if (idle) {
+    S.fire = clamp(S.fire, 5.5, 9.4); if (S.night > 3) S.night = 2;
+    if (S.t - S.threw > 1.25) { const m = S.men.filter(m => m.left > 0 && m.z < 15 && m.mode !== 'hit' && !S.balls.some(b => b.who === m)).sort((a, b) => a.z - b.z)[0]; if (m) { const [x, y] = scr(m.x, ground3(m.x, m.z) + 1, m.z); toss(x, y); } }
+  }
+  S.men = S.men.filter(m => !m.gone); music(); if (S.mode !== 'play') return;
+  S.wait -= dt; if (S.queue && S.wait <= 0) { enter(); S.queue--; S.wait = Math.max(1.1, 3.3 - S.night * .25) * rnd(.8, 1.2); }
+  if (!S.queue && !S.men.some(m => m.mode !== 'bare' && m.mode !== 'leave' && m.mode !== 'turn')) wave();
+}
+const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function draw() {
+  const fl = clamp(S.fire / FULL, 0, 1), k = (.1 + Math.pow(fl, .7) * .95) * (.93 + .05 * Math.sin(S.t * 11) + .04 * Math.sin(S.t * 17.3 + 1));
+  for (let i = 0, a = 0, b = 0, n = W * VH; i < n; i++, a += 4, b += 3) { buf[a] = base[b] + warm[b] * k; buf[a + 1] = base[b + 1] + warm[b + 1] * k; buf[a + 2] = base[b + 2] + warm[b + 2] * k; }
+  for (const h of S.balls) { h.p = place(h, Math.max(0, h.a)); if (h.a > 0) glow(...h.p, 2.4, .85); }
+  for (const m of S.men) if (S.t - m.flash < .11) glow(m.x, ground3(m.x, m.z) + 1.46, m.z - .3, 2.6, .9, [.5, .95, 1.7]);
+  const all = [...S.men.map(m => [m.z, m, 0]), ...S.balls.filter(h => h.a > 0).map(h => [h.p[2], h, 1])].sort((a, b) => b[0] - a[0]);
+  for (const [, o, kind] of all) {
+    if (kind) { const [x, y, s] = scr(...o.p), big = .6 * s; for (let i = 4; i; i--) { const p = place(o, Math.max(0, o.a - i * .035)), q = scr(...p); speck(q[0], q[1], p[2], Math.max(1, .05 * q[2] * (5 - i) / 3), i > 2 ? [170, 40, 12] : [255, 140, 40]); } stamp(SPR.fire[S.t * 14 % 4 | 0], x, y + big * .46, big, o.p[2], [1, 1, 1], true); continue; }
+    man(o, k);
+  }
+  for (const b of S.bits) { const p = scr(b.x, b.y, b.z); if (b.z > .5) speck(p[0], p[1], b.z, Math.max(1, .025 * p[2]), b.life > .5 ? [255, 176, 70] : [190, 56, 16]); }
+  for (let j = 0, a = 0; j < VH; j++) for (let i = 0; i < W; i++, a += 4) { const d = DITHER[(j & 3) * 4 + (i & 3)] * .5; buf[a] = Math.min(255, buf[a] + d) & 248; buf[a + 1] = Math.min(255, buf[a + 1] + d) & 248; buf[a + 2] = Math.min(255, buf[a + 2] + d) & 248; }
+  g.putImageData(frame, 0, 0);
+  paws(); if (S.cold > 0) { g.globalAlpha = Math.min(1, S.cold * 1.1); g.drawImage(frost, 0, 0); g.globalAlpha = 1; } drawHearth();
+}
+const place = (h, a) => { const t = h.who ? [h.who.x, ground3(h.who.x, h.who.z) + 1.25, h.who.z - .1] : h.to, f = h.from; return [f[0] + (t[0] - f[0]) * a, f[1] + (t[1] - f[1]) * a + Math.sin(a * 3.14) * .35, f[2] + (t[2] - f[2]) * a]; };
+function speck(x, y, z, r, c) { const x0 = Math.round(x - r / 2), y0 = Math.round(y - r / 2), n = Math.max(1, Math.round(r)); for (let j = Math.max(0, y0); j < Math.min(VH, y0 + n); j++) for (let i = Math.max(0, x0); i < Math.min(W, x0 + n); i++) { const p = j * W + i; if (depth[p] < z) continue; buf[p * 4] = c[0]; buf[p * 4 + 1] = c[1]; buf[p * 4 + 2] = c[2]; } }
+function man(m, k) {
+  const y = ground3(m.x, m.z), [sx, sy, s] = scr(m.x, y, m.z); let f, flip = false, bob = 0;
+  if (m.mode === 'hit' || m.mode === 'turn') f = HIT; else if (m.mode === 'aim' || m.mode === 'spray') f = AIM; else if (m.mode === 'bare') f = BARE;
+  else {
+    const l = Math.hypot(m.x, m.z), to = (-m.x * m.dx - m.z * m.dz) / l, side = (m.dx * m.z - m.dz * m.x) / l, sw = Math.sin(m.step * 5.2); bob = Math.abs(sw) * .035;
+    if (to < -.35) { f = AWAY; flip = sw > 0; } else if (to > .86) f = sw > 0 ? STEP1 : STEP2; else { f = to > .4 ? TURN : RUN; flip = side > 0; }
+  }
+  /* shadow on the floor, then the man in the light that reaches him */
+  const rx = .42 * s, ry = Math.max(1, .09 * s); for (let j = Math.max(0, sy - ry | 0); j < Math.min(VH, sy + ry); j++) for (let i = Math.max(0, sx - rx | 0); i < Math.min(W, sx + rx); i++) { const e = ((i - sx) / rx) ** 2 + ((j - sy) / ry) ** 2, p = j * W + i; if (e < 1 && depth[p] > m.z - .6) { buf[p * 4] *= .45; buf[p * 4 + 1] *= .45; buf[p * 4 + 2] *= .45; } }
+  const c = [m.x, y + 1.1, m.z], n = d => { const x = d[0] - c[0], yy = d[1] - c[1], z = d[2] - c[2], q = Math.hypot(x, yy, z); return trace(c[0], c[1], c[2], x / q + 1e-9, yy / q + 1e-9, z / q + 1e-9, q - .1, true) ? 0 : 1 / (6 + q * q); };
+  const w = n(HEARTH) * 44 * k + m.heat * .25, L = [.42 + w, .42 + w * .8, .48 + w * .6]; for (const q of COOL) { const a = n(q) * q[3] * .75 / 255; L[0] += a * q[4][0]; L[1] += a * q[4][1]; L[2] += a * q[4][2]; }
+  for (const q of LOW) { const d = Math.hypot(m.x, m.z - q[2]); if (d < 2) { const a = (2 - d) * .22; L[0] += a; L[1] += a * .4; L[2] += a * .12; } }
+  for (const h of S.balls) { const d = Math.hypot(h.p[0] - m.x, h.p[1] - c[1], h.p[2] - m.z); if (d < 2.6) { const a = (2.6 - d) * .4; L[0] += a; L[1] += a * .5; L[2] += a * .2; } }
+  stamp(SPR.soldier[f], sx, sy + 2 * s * 4 / 256 - bob * s, 2 * s * 256 / 241, m.z, L.map(v => Math.min(1.3, v)), false, flip, m.mode === 'hit' || m.mode === 'turn' ? m.heat * .6 : 0);
+  if (S.t - m.flash < .11) stamp(FLASH[S.t * 60 & 1], sx, sy - 1.46 * s + .36 * s, .72 * s, m.z - .3, [1, 1, 1], true);
+}
+/* two hands, throwing in turn; each keeps a flame ready in the palm */
+function paws() {
+  const hh = Math.round(Math.min(VH * .66, W * .44)), w = Math.round(hh * 256 / 275);
+  for (const side of [0, 1]) {
+    const since = S.t - S.hand[side], f = since < .08 ? 1 : since < .34 ? 2 : 0, back = clamp((since - .34) * 4, 0, 1), sway = Math.sin(S.t * 1.7 + side * 1.9) * VH * .006;
+    const reach = f === 2 ? Math.sin((since - .08) / .26 * 3.14) : 0, x = Math.min(W / 2, VH * 1.12) - w * .84 - reach * w * .16, y = VH - hh * (.86 + reach * .1) + sway + (f ? 0 : (1 - back) * hh * .16);
+    g.save(); g.translate(W / 2, 0); if (side) g.scale(-1, 1); g.drawImage(pick(SPR.hand[f], hh), Math.round(x), Math.round(y), w, hh);
+    if (f < 2 && S.fire > .3 && (f || back > .3)) { const z = hh * (f ? .34 : .4 * back), p = f ? [.33, .46] : [.4, .3]; g.drawImage(pick(SPR.fire[(S.t * 10 + side * 2) % 4 | 0], z), Math.round(x + w * p[0] - z / 2), Math.round(y + hh * p[1] - z * .54), Math.round(z), Math.round(z)); }
+    g.restore();
+  }
+}
+let last = 0; function loop(ms) { requestAnimationFrame(loop); if (idle && (!seen || ms - last < 30)) return; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; tick(dt); draw(); }
+
+/* ---------- hands on; a phone held upright gets the hall lying on its side ---------- */
+function where(e) { const x = turned ? e.clientY : e.clientX, y = turned ? innerWidth - e.clientX : e.clientY; return [x / SW * W, y / SH * H]; }
+view.addEventListener('pointerdown', e => { e.preventDefault(); if (ac && ac.state === 'suspended') ac.resume(); toss(...where(e)); });
+new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe($('#stage'));
+/* the page that shows the hall can hand it over to the visitor and take it back */
+function dress() { document.body.classList.toggle('show', idle); $('#back').hidden = window.parent === window; }
+addEventListener('message', e => {
+  if (e.source !== window.parent || window.parent === window) return;
+  if (e.data === 'play') { idle = false; dress(); build(); start(); } else if (e.data === 'show') { idle = true; if (ac) ac.suspend(); dress(); build(); start(); }
+});
+$('#back').addEventListener('click', () => window.parent.postMessage('close', '*'));
+dress();
+$('#go').addEventListener('click', () => {
+  start(); const r = document.documentElement;
+  if (matchMedia('(pointer:coarse)').matches && r.requestFullscreen) r.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {});
+});
+$('#mute').addEventListener('click', () => { quiet = !quiet; if (out) out.gain.value = quiet ? 0 : .8; $('#mute').textContent = quiet ? 'Sound' : 'Mute'; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage('close', '*'); if (e.key !== ' ' || e.repeat || S.mode !== 'play') return; e.preventDefault(); const m = S.men.filter(m => m.left > 0).sort((a, b) => a.z - b.z)[0]; if (m) { const [x, y, s] = scr(m.x, ground3(m.x, m.z) + 1, m.z); toss(x, y); } });
+let again = 0; addEventListener('resize', () => { clearTimeout(again); again = setTimeout(build, 120); });
+load().then(() => {
+  build(); S.men = [{ x: -1.2, z: 8.2, m: 0 }, { x: 1.5, z: 11.4 }, { x: .1, z: 17.4 }].map(o => ({ x: o.x, z: o.z, path: [], v: 0, step: o.z, left: 1, mode: 'pose', t: 0, heat: 0, flash: -9, dx: -o.x / o.z, dz: -1 }));
+  if (idle) { start(); for (let i = 0; i < 560; i++) tick(1 / 60); }
+  if (idle && matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); seen = false; addEventListener('message', () => { seen = true; }); }
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
