@@ -1,189 +1,228 @@
 NAME: Shumtugle
-ROLE: Vibecoding
 GITHUB: https://github.com/Shumtugle
+HEAD: What should your phone do?
+FOR: read | Read and listen
+FOR: day | Get through the day
+FOR: web | Find things out
+FOR: play | Play
 ---
-Vibecoding is the hobby: describe the thing, let the model write it, then argue with the result until it behaves. Half the work is knowing what to ask for. The other half is refusing the first answer.
-
-What survives that argument ends up here.
-===
-TITLE: Bookbinder
-META: android · v0.8.1
-URL: https://shumtugle.github.io/bookbinder/
-FIBER: 17
-UPDATED: 2026-11-15
-LINE: Audiobooks from a folder of sound files, with a drum to find your place.
----
-A simple audiobook player for Android: a book is a folder of sound files, its chapters in the order their numbers say. The place in a chapter: a wide strip that raises a drum of five-second ticks, exact near the finger, quick further off.
-The shelf: the book opened last on top, a wide bar of the whole book cut into chapters.
-===
-TITLE: Hark
-META: android · v2.9.9
-URL: https://shumtugle.github.io/hark/
-FIBER: 1
-UPDATED: 2026-10-13
-DAILY: 2
-LINE: A player for long recordings: lectures, audiobooks, talks.
----
-A player for long recordings — lectures, audiobooks, talks. It opens a folder rather than a library, and keeps your position in every file separately. In 2.9.7 the home-screen widget was rebuilt as one piece: cover on the right, everything else sized around it instead of against a measured margin.
-===
-TITLE: Meno
-META: android · v1.9.12
-URL: https://shumtugle.github.io/meno/
-FIBER: 2
-LINE: A glass card on the home screen: clock, date, weather, battery.
----
-A glass card for the home screen: analog clock, time, date, weather, battery. Written as hand-authored smali, with no Android Studio and no Gradle anywhere in the build.
-===
-TITLE: Jot
-META: android · v3.327.0
-URL: https://shumtugle.github.io/jot/
-FIBER: 3
-DAILY: 3
-LINE: A small image editor for quick, real work on photos.
----
-A small image editor that gets real work done.
-Jot is a compact Android editor for quick image work: draw, crop, add text and shapes, adjust colour, apply filters, remove parts of an image, combine pictures, and save the result.
-===
-TITLE: Nixie
-META: android · browser · v0.78.4
-URL: https://shumtugle.github.io/nixie/
-FIBER: 4
-UPDATED: 2026-09-21
-LINE: A small browser built with the platform and nothing else.
----
-A small Android browser, built with the platform and nothing else. Nixie draws pages with the Android System WebView and builds its own window around it: one bar, one button, and screens of its own for everything a browser keeps.
-===
-TITLE: Saule
-META: android · browser · v7.7.5
-URL: https://shumtugle.github.io/saule/
-FIBER: 5
-UPDATED: 2026-09-14
-LINE: A browser that forgets by default and remembers only where told.
----
-An Android browser that forgets by default and agrees to remember only where you say so, one site at a time.
-===
-TITLE: Fama
-META: android · board of meetings · v0.3.5
-URL: https://shumtugle.github.io/fama/
-FIBER: 6
-UPDATED: 2026-10-07
-LINE: One board for meetings announced in many channels.
----
-One board for meetings announced in many channels. Share a channel to Fama once, and whatever it announces stands on one board, by day and by hour, with the book and the place.
-===
-TITLE: Hazna
-META: android · game · v2.0.0
-URL: https://shumtugle.github.io/hazna/
-SOURCE: https://github.com/Shumtugle/hazna
-FIBER: 7
-UPDATED: 2026-10-17
-LINE: A treasury puzzle: every gem into its own sack.
----
-A treasury puzzle: every gem into its own sack, and the sacks are cut to the count of the stones, so nothing fits by accident. Native since 2.0, with English inside and thirteen more languages as small files to download from the page. Plays in the browser too.
-===
-TITLE: Scoorohot'78
-META: android · game · v1.2
-URL: https://shumtugle.github.io/scoorohot/
-FIBER: 8
-LINE: A retro race on a road that never ends.
----
-A retro racing game on a road that never ends and is never the same twice: seven countries, traffic both ways, forks, police, weather, night. Everything you see and hear is made by the game itself. A finger on the screen drives; slide to steer, drag down to brake.
-===
-TITLE: Ellipse
-META: android · home screen · v2.18.3
-URL: https://shumtugle.github.io/ellipse/
-FIBER: 9
-LINE: A home screen that is also a workshop.
----
-A home screen for Android that is also a workshop: icons cut from wood, steel, silk and glass, ten clock faces, a wallpaper factory, and a status strip of its own. Built and rebuilt 213 times in two weeks, in conversation.
-===
-TITLE: Clepsydra
-META: android · game · v1.01
-URL: https://shumtugle.github.io/clepsydra/
-FIBER: 10
-LINE: A round flask with a maze inside; turn it to pour the rain out.
----
-A round glass flask with a maze inside. Rain falls into the neck; turn the flask with one finger and let the water out of the bottom in one long pour. Every flask is a new maze, and some keep a trouble or two: bubbles to pop or to keep, pearls that open into flowers across the way, a float, a clock, snow, lava.
-===
-TITLE: Cat Piano
-META: android · music · v1.04
-URL: https://shumtugle.github.io/catpiano/
-FIBER: 11
-LINE: Four animals take turns at the keys; the music is written as it plays.
----
-A cat, a panda, a fox and a small dinosaur take turns at the keys. The music is written while they play, grown from nine thousand phrases of public-domain keyboard works, and no two pieces are alike. Each musician brings its own colours, hall and instrument; the keys sound under your fingers too.
+Every one of these began as a sentence. A model wrote the code, and the argument went on until the thing behaved.
 ===
 TITLE: Hora
+ASK: Read to me, in a voice I would pick.
+FOR: read
 META: android · voice · v1.9.5
 URL: https://shumtugle.github.io/hora/
 SOURCE: https://github.com/Shumtugle/hora
-FIBER: 12
 UPDATED: 2026-12-07
-DAILY: 1
-LINE: A voice for books, notifications and talk, all on the phone.
+BAND: #35121d #f8dcc8
+SHOT: hora.webp 540 1261
 ---
-A voice for the phone. Eight voices, each with a face and a name, read books aloud: your own, or free classics taken from libraries inside the app. They read new messages into your own headphones, and never into a car or a speaker. On the road they speak the navigator's turns and the time left, in a voice you choose for the way. Overnight, while the phone charges, any book can become an audiobook.
-
-Ask by typing or by voice. Hearing, the voices and the optional AI model all run on the phone, and nothing you say leaves it.
+Eight voices, each with a face and a name. They read books and new messages aloud, speak the turns on the road, and make audiobooks overnight while the phone charges. Hearing, voices and the optional model all run on the phone.
 ===
-TITLE: Pastille
-META: android · widget · v1.2
-URL: https://shumtugle.github.io/pastille/
-SOURCE: https://github.com/Shumtugle/pastille
-FIBER: 13
-UPDATED: 2026-10-17
-KIND: tool
-LINE: Six phrases on the home screen, one tap to the clipboard.
+TITLE: Hark
+ASK: Remember where I stopped listening.
+FOR: read
+META: android · v2.9.9
+URL: https://shumtugle.github.io/hark/
+UPDATED: 2026-10-13
+BAND: #e0a02f #1d1404
+SHOT: hark.webp 540 1261
 ---
-Six phrases under your thumb: a line of glass on the home screen, and one tap puts a phrase on the clipboard. No window opens; the pill just floods with its colour for a moment.
+A player for lectures, audiobooks and talks. It opens a folder instead of a library, and keeps your place in every file separately.
 ===
-TITLE: Amalgam
-META: android · game · v1.3
-URL: https://shumtugle.github.io/amalgam/
-SOURCE: https://github.com/Shumtugle/amalgam
-FIBER: 14
-UPDATED: 2026-10-18
-KIND: toy
-LINE: A slow puzzle about a crystal growing in a black liquid.
+TITLE: Bookbinder
+ASK: Make a book out of a folder of chapters.
+FOR: read
+META: android · v0.8.1
+URL: https://shumtugle.github.io/bookbinder/
+UPDATED: 2026-11-15
+BAND: #c74117 #fff6ea
+SHOT: bookbinder.webp 192 192
 ---
-A slow puzzle about a crystal growing in a black liquid: look, pluck, sink, circle and cut, and the world answers in colour and sound instead of numbers. The water on its page is the game's own, running live.
-===
-TITLE: Hopper
-META: android · game · v1.7.1
-URL: https://shumtugle.github.io/hopper/
-SOURCE: https://github.com/Shumtugle/hopper
-FIBER: 15
-UPDATED: 2026-10-20
-KIND: toy
-LINE: A puzzle seen from inside a bouncing drop of quicksilver.
----
-A puzzle seen from inside a drop of quicksilver: the drop never stops bouncing, and all you choose is where the next bounce lands. Over a black liquid and onto floating floors of bismuth, past mirages and a lilac rival racing you to the gate.
-
-Every level won grows a piece of a world out of the dark, and the levels never end. The level on its page is the game's own, running live.
-===
-TITLE: hwt-machine
-META: watch · faces
-URL: https://shumtugle.github.io/hwt-machine/
-SOURCE: https://github.com/Shumtugle/hwt-machine
-FIBER: 16
-UPDATED: 2026-11-13
-KIND: tool
-DAILY: 4
-LINE: Watch faces written as descriptions and built by a small machine.
----
-Watch faces for a 408×480 band, written as short descriptions and built by a small machine that draws every bitmap, packs the file and checks it by drawing it back. Ten faces, each in English, Russian and Finnish.
-
-Every face runs live on its page: move the battery, steps, pulse and weather and watch it answer. No releases; each face is a file to download.
+An audiobook player for plain folders of sound files, with the chapters in the order their numbers say. To find a place, pull up a drum of five-second ticks: exact near the finger, quick further off.
 ===
 TITLE: Magpie
+ASK: Bring me the good stuff, translated.
+FOR: read
 META: android · reader · v0.1.12
 URL: https://shumtugle.github.io/magpie/
 SOURCE: https://github.com/Shumtugle/magpie
-FIBER: 18
+LIVE: yes
 UPDATED: 2026-12-07
-KIND: tool
-LINE: Technical sites in one stream, read and translated on the phone.
+BAND: #e9e4d8 #131a2b
+SHOT: magpie.webp 384 384
 ---
-Bright things from technical sites, carried home: many sites and feeds read into one stream, newest first, each piece once. A piece opens on a light page in its own type, and leaves as a link, markdown, a document or an archive.
-
-A piece in another language reads translated in place, and English into Russian runs on the phone itself, without the network, on a translator of its own that other apps can carry too. Its page shows the stream working.
+Technical sites in one stream, newest first, each piece once. A piece in another language reads translated in place, and English into Russian runs on the phone itself, without the network.
+===
+TITLE: Meno
+ASK: Show me the day without opening anything.
+FOR: day
+META: android · v2.5.1
+URL: https://shumtugle.github.io/meno/
+UPDATED: 2026-11-28
+BAND: #4a3a1f #f6e8c8
+SHOT: demo:clock
+---
+A glass card on the home screen: clock, date, weather, battery. The clock here keeps your time.
+===
+TITLE: Pastille
+ASK: Stop me typing the same six phrases.
+FOR: day
+META: android · widget · v1.4
+URL: https://shumtugle.github.io/pastille/
+SOURCE: https://github.com/Shumtugle/pastille
+UPDATED: 2026-11-25
+BAND: #b7a4ea #1c1236
+SHOT: demo:pills
+---
+A line of glass on the home screen: one tap puts a phrase on the clipboard, and no window opens. These copy too. Try one.
+===
+TITLE: hwt-machine
+ASK: Put a night tram on my wrist.
+FOR: day
+META: watch · faces
+URL: https://shumtugle.github.io/hwt-machine/
+SOURCE: https://github.com/Shumtugle/hwt-machine
+LIVE: yes
+UPDATED: 2026-11-13
+BAND: #16275c #f5e6bd
+SHOT: watch.webp 1000 388
+---
+Watch faces for a 408×480 band, written as short descriptions and built by a small machine that checks each file by drawing it back. Each comes in English, Russian and Finnish.
+===
+TITLE: Jot
+ASK: Fix this photo before I send it.
+FOR: day
+META: android · v3.327.0
+URL: https://shumtugle.github.io/jot/
+PLAY: https://shumtugle.github.io/jot/try.html
+BAND: #a9cf52 #14220a
+SHOT: jot.webp 1000 385
+---
+A compact editor for quick, real work: draw, crop, add text and shapes, adjust colour, cut things out, combine pictures, save.
+===
+TITLE: Ellipse
+ASK: Let me carve my own icons.
+FOR: day
+META: android · home screen · v2.18.3
+URL: https://shumtugle.github.io/ellipse/
+BAND: #211e18 #f0c76a
+SHOT: ellipse.webp 676 340
+---
+A home screen that is also a workshop: icons cut from wood, steel, silk and glass, ten clock faces, a wallpaper factory, and a status strip of its own.
+===
+TITLE: Fama
+ASK: Put every meeting on one board.
+FOR: web
+META: android · board of meetings · v0.3.5
+URL: https://shumtugle.github.io/fama/
+UPDATED: 2026-10-07
+BAND: #aa3723 #fff0e2
+SHOT: fama.webp 384 384
+---
+One board for meetings announced in many channels. Share a channel to Fama once, and whatever it announces stands on one board, by day and by hour, with the book and the place.
+===
+TITLE: Saule
+ASK: Browse, then forget.
+FOR: web
+META: android · browser · v7.7.5
+URL: https://shumtugle.github.io/saule/
+UPDATED: 2026-09-14
+BAND: #1c2a63 #ffd98a
+SHOT: saule.webp 760 950
+---
+A browser that forgets by default, and agrees to remember only where you say so, one site at a time.
+===
+TITLE: Nixie
+ASK: Give me a browser with nothing bolted on.
+FOR: web
+META: android · browser · v0.78.4
+URL: https://shumtugle.github.io/nixie/
+UPDATED: 2026-09-21
+BAND: #f3ae1f #1b130a
+SHOT: nixie.webp 400 400
+---
+Built with the platform and nothing else: one bar, one button, and screens of its own for everything a browser keeps.
+===
+TITLE: Skydysh
+ASK: Take me for a drive by the sea.
+FOR: play
+META: android · game · v1.6.47
+URL: https://shumtugle.github.io/skydysh/
+SOURCE: https://github.com/Shumtugle/skydysh
+LIVE: yes
+UPDATED: 2026-12-17
+BAND: #f0924a #2c0f2c
+SHOT: skydysh.webp 548 1280
+---
+Races through an open seaside town grown from one seed: streets, a canal, the road out over the pass, and people who live there. The view from the moving car runs on its page.
+===
+TITLE: Scoorohot'78
+ASK: Give me a road that never ends.
+FOR: play
+META: android · game · v1.2
+URL: https://shumtugle.github.io/scoorohot/
+BAND: #aeb53a #1a200b
+SHOT: scoorohot.webp 432 960
+---
+A retro race that is never the same twice: seven countries, traffic both ways, forks, police, weather, night. Slide a finger to steer, drag down to brake.
+===
+TITLE: Amalgam
+ASK: Grow a crystal in the dark.
+FOR: play
+META: android · game · v1.3
+URL: https://shumtugle.github.io/amalgam/
+SOURCE: https://github.com/Shumtugle/amalgam
+LIVE: yes
+UPDATED: 2026-10-18
+BAND: #020204 #e2d3ff
+SHOT: amalgam.webp 560 640
+---
+A slow puzzle about a crystal growing in a black liquid: look, pluck, sink, circle and cut, and the world answers in colour and sound instead of numbers. The water on its page is the game's own, running live.
+===
+TITLE: Hazna
+ASK: Hand me a treasury to sort.
+FOR: play
+META: android · game · v2.0.0
+URL: https://shumtugle.github.io/hazna/
+PLAY: https://shumtugle.github.io/hazna/play.html
+SOURCE: https://github.com/Shumtugle/hazna
+UPDATED: 2026-10-17
+BAND: #d9caa8 #4a2107
+SHOT: hazna.webp 620 911
+---
+Every gem into its own sack, and the sacks are cut to the count of the stones, so nothing fits by accident.
+===
+TITLE: Hopper
+ASK: Let me see the world from inside a drop.
+FOR: play
+META: android · game · v1.7.1
+URL: https://shumtugle.github.io/hopper/
+SOURCE: https://github.com/Shumtugle/hopper
+LIVE: yes
+UPDATED: 2026-10-20
+BAND: #43207e #efe2ff
+SHOT: hopper.webp 640 999
+---
+The drop never stops bouncing; all you choose is where the next bounce lands. Over a black liquid, onto floating floors of bismuth, past a lilac rival racing you to the gate.
+===
+TITLE: Clepsydra
+ASK: Let me pour the rain out.
+FOR: play
+META: android · game · v1.01
+URL: https://shumtugle.github.io/clepsydra/
+BAND: #d2dfd4 #10402f
+SHOT: clepsydra.webp 700 700
+---
+A round glass flask with a maze inside. Rain falls into the neck; turn the flask with one finger and let the water out in one long pour.
+===
+TITLE: Cat Piano
+ASK: Play me something new. Let the cat do it.
+FOR: play
+META: android · music · v1.04
+URL: https://shumtugle.github.io/catpiano/
+BAND: #f2a08f #3b1210
+SHOT: catpiano.webp 448 876
+---
+A cat, a panda, a fox and a small dinosaur take turns at the keys. The music is written while they play, and no two pieces are alike.

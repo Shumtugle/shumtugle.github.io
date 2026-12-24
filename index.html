@@ -3,333 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1116">
 <title>Shumtugle</title>
-<meta name="description" content="Shumtugle — hobby projects built by vibecoding.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Small apps, games and watch faces, each begun as a sentence: what should your phone do?">
+<meta name="theme-color" content="#ffffff">
 <style>
-/* Layout: a short head, a few large cards for what is in daily use,
-   then one dense patch panel that lists everything, one row a port. */
-:root{
-  --ink:#0E1116;
-  --panel:#161B22;
-  --panel2:#1D242E;
-  --rule:#2A323D;
-  --fg:#E4E7EB;
-  --fg-dim:#8D97A5;
-  --fg-mid:#AEB6C2;
-  --fg-low:#56606E;
-  --aqua:#3FC7C0;
-  --orange:#F08A24;
-  --disp:'Chakra Petch','Arial Narrow',system-ui,sans-serif;
-  --body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  background:var(--ink);color:var(--fg);
-  font-family:var(--body);font-size:16px;line-height:1.55;
-  -webkit-font-smoothing:antialiased;padding-bottom:48px;
-}
-.wrap{
-  max-width:860px;margin:0 auto;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-a{color:var(--aqua);text-decoration:none}
-:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:4px}
+@font-face{font-family:Big;src:url(fonts/text.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--side:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#14151a;font:17px/1.5 Big,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+p{margin:0}
 
-/* ---------- head ---------- */
-.hero{padding-block:32px 4px}
-.hero h1{
-  font-family:var(--disp);font-weight:700;font-size:clamp(38px,11vw,58px);
-  line-height:.95;letter-spacing:-.01em;margin:0 0 8px;
-}
-.role{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin:0 0 14px}
-.bio{font-size:16px;max-width:58ch;color:#C9CFD8;margin:0 0 10px}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.links a{
-  font-family:var(--mono);font-size:12px;letter-spacing:.06em;
-  border:1px solid var(--rule);border-radius:7px;padding:8px 12px;min-height:38px;
-  display:inline-flex;align-items:center;color:var(--fg);background:var(--panel);
-}
+header{padding:calc(env(safe-area-inset-top,0px) + 14px) var(--side) 26px}
+.who{display:flex;justify-content:space-between;align-items:center}
+.who a{padding:12px 0}
+h1{font-weight:700;font-size:clamp(46px,13.6vw,132px);line-height:.93;letter-spacing:-.045em;margin:clamp(20px,5vw,56px) 0 clamp(22px,4vw,44px);max-width:9.5em;text-wrap:balance}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{background:none;border:2px solid #14151a;border-radius:99px;min-height:46px;padding:8px 18px;font-weight:600}
+.pick button[aria-pressed=true]{background:#14151a;color:#fff}
 
-/* ---------- sections ---------- */
-.sect{margin-top:34px}
-.sect-h{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  border-top:1px solid var(--rule);padding-top:11px;margin-bottom:14px;
-}
-.sect-h h2{
-  font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--fg-dim);font-weight:500;margin:0;
-}
-.count{font-family:var(--mono);font-size:11px;color:var(--fg-low)}
+details{background:var(--bg);color:var(--fg)}
+details[hidden]{display:none}
+summary{list-style:none;cursor:pointer;display:grid;gap:4px 24px;padding:19px var(--side) 20px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline-offset:-6px}
+.ask{font-weight:600;font-size:clamp(28px,7.6vw,64px);line-height:1.02;letter-spacing:-.032em;text-wrap:balance;max-width:16em}
+.name{font-size:17px}
+@media(hover:hover){summary:hover .ask{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}}
 
-/* ---------- daily cards ---------- */
-.daily{display:grid;gap:12px}
-@media(min-width:640px){.daily{grid-template-columns:1fr 1fr}}
-.card{
-  --f:#2E6FE8;--tr:transparent;
-  position:relative;overflow:hidden;min-width:0;
-  border:1px solid color-mix(in srgb,var(--f) 30%,var(--rule));border-radius:10px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--f) 11%,transparent),transparent 60%),var(--panel);
-  padding:16px 16px 13px 21px;display:flex;flex-direction:column;gap:6px;
-}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--f)}
-.card.tracer::before{background:repeating-linear-gradient(180deg,var(--f) 0 12px,var(--tr) 12px 17px)}
-.c-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.card h3{font-family:var(--disp);font-weight:600;font-size:27px;line-height:1.1;margin:0;overflow-wrap:anywhere}
-.ver{
-  font-family:var(--mono);font-size:11px;color:var(--fg);
-  border:1px solid var(--rule);border-radius:5px;padding:1px 6px;white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-}
-.kind{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-dim)}
-.txt{margin:2px 0 0;font-size:14.5px;color:var(--fg-mid);flex:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.c-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;min-height:30px}
-.acts{display:flex;gap:16px}
-.go{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:6px 0}
-.go.sec{color:var(--fg-dim)}
+.answer{display:grid;gap:26px;padding:4px var(--side) 0;overflow:hidden}
+.words{display:grid;gap:18px;align-content:start;max-width:34em}
+.acts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.acts a{min-height:46px;display:inline-flex;align-items:center}
+.acts .main{background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;border-radius:99px;padding:8px 22px}
+.facts{font-size:15px}
+.pic img{display:block;height:auto;max-width:100%}
+.tall{height:min(118vw,540px)}
+.tall img{width:min(78vw,330px);margin:0 auto;border-radius:26px 26px 0 0}
+.wide{padding-bottom:30px}
+.wide img{width:100%;border-radius:12px}
+.square{padding-bottom:26px}
+.square img{width:min(80vw,400px);margin:0 auto;border-radius:12px}
+.demo{padding-bottom:34px}
 
-.when{font-family:var(--mono);font-size:11px;color:var(--fg-low);white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px}
-.when.fresh{color:var(--fg)}
-.when.fresh::before{
-  content:"";width:7px;height:7px;border-radius:50%;background:var(--f);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--f) 25%,transparent);
-}
+.clock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:18px;padding:18px;border-radius:30px;
+  background:linear-gradient(150deg,#8d7444,#33270f);border:1px solid #c2a56b;max-width:460px}
+.clock svg{width:100%;fill:none;stroke:#f6e8c8;stroke-width:2;stroke-linecap:round}
+.clock .h{stroke-width:7}.clock .m{stroke-width:4.5}.clock .s{stroke:#ff6a4d}.clock .pin{fill:#ff6a4d;stroke:none}
+.clock b{display:block;font-weight:500;font-size:clamp(38px,11vw,56px);line-height:1;letter-spacing:-.03em}
+.pills{display:flex;flex-wrap:wrap;gap:10px;max-width:560px}
+.pills button{border:0;border-radius:99px;min-height:52px;padding:8px 20px;background:#1c1236;color:#efe8ff}
+.pills button:nth-child(6n+1).on{background:#f0b445}.pills button:nth-child(6n+2).on{background:#f08e6e}.pills button:nth-child(6n+3).on{background:#7cc0dc}
+.pills button:nth-child(6n+4).on{background:#a9cf7e}.pills button:nth-child(6n+5).on{background:#fff}.pills button:nth-child(6n+6).on{background:#f0a0c0}
+.pills .on{color:#1c1236}
+.said{flex:1 0 100%;min-height:1.5em}
 
-/* ---------- patch panel ---------- */
-.tabs{display:flex;gap:3px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:3px}
-.tabs button{
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  background:none;border:0;border-radius:5px;color:var(--fg-dim);
-  padding:6px 10px;min-height:32px;cursor:pointer;
-}
-.tabs button[aria-pressed="true"]{background:var(--panel2);color:var(--fg)}
-.tabs b{font-weight:500;color:var(--fg-low);margin-left:5px}
-.tabs button[aria-pressed="true"] b{color:var(--orange)}
+footer{padding:44px var(--side) calc(env(safe-area-inset-bottom,0px) + 56px);display:grid;gap:14px}
+footer p{max-width:36em}
+footer p:first-child{font-size:clamp(21px,3vw,30px);line-height:1.25;letter-spacing:-.015em}
 
-.panel{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
-.panel li+li{border-top:1px solid var(--rule)}
-.port{
-  --f:#2E6FE8;--tr:transparent;
-  display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;align-items:center;
-  padding:10px 14px 10px 0;color:var(--fg);min-height:56px;
+@media(min-width:760px){
+  summary{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding-block:22px 24px}
+  .answer{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:5vw;padding-top:14px;min-height:380px}
+  .words{font-size:20px;padding-bottom:44px}
+  .tall{height:520px}.tall img{width:330px}
+  .square img{max-height:440px;width:auto}
 }
-.port:hover{background:var(--panel2)}
-.jack{align-self:stretch;width:5px;background:var(--f);border-radius:0 2px 2px 0}
-.port.tracer .jack{background:repeating-linear-gradient(180deg,var(--f) 0 7px,var(--tr) 7px 11px)}
-.p-main{min-width:0}
-.p-name{font-family:var(--disp);font-weight:600;font-size:18px;line-height:1.2}
-.p-name small{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-dim);margin-left:8px}
-.p-line{font-size:13.5px;color:var(--fg-mid);line-height:1.4;margin-top:1px}
-.p-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.panel[data-f="tool"] li.toy,.panel[data-f="toy"] li.tool{display:none}
-
-.earlier{margin-top:14px}
-.earlier summary{
-  cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--fg-dim);padding:8px 0;list-style:none;
+@media(prefers-reduced-motion:no-preference){
+  details[open] .answer{animation:rise .32s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(18px);opacity:0}}
 }
-.earlier summary::-webkit-details-marker{display:none}
-.earlier summary::before{content:"+ ";color:var(--orange)}
-.earlier[open] summary::before{content:"− "}
-.earlier .panel{opacity:.75}
-
-.empty{border:1px dashed var(--rule);border-radius:10px;padding:22px 16px;text-align:center;color:var(--fg-dim);font-family:var(--mono);font-size:12.5px}
-
-/* ---------- foot ---------- */
-.foot{
-  margin-top:40px;border-top:1px solid var(--rule);padding-block:14px 6px;
-  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg-low);
-  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
-.foot a{color:var(--fg-dim)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <header class="hero">
-    <h1 id="v-name">&nbsp;</h1>
-    <p class="role" id="v-role">&nbsp;</p>
-    <div id="v-bio"></div>
-    <nav class="links" id="v-links" aria-label="Links"></nav>
-  </header>
-
-  <section class="sect" id="daily" aria-labelledby="h-daily">
-    <div class="sect-h"><h2 id="h-daily">In daily use</h2></div>
-    <div class="daily" id="v-daily"></div>
-  </section>
-
-  <section class="sect" id="all" aria-labelledby="h-all">
-    <div class="sect-h">
-      <h2 id="h-all">Everything <span class="count" id="v-count"></span></h2>
-      <div class="tabs" id="v-tabs" role="group" aria-label="Filter projects"></div>
-    </div>
-    <ul class="panel" id="v-panel"></ul>
-    <div id="v-earlier"></div>
-  </section>
-
-  <footer class="foot">
-    <span id="v-foot"></span>
-    <a href="line.html">Off the clock: a small game →</a>
-  </footer>
-</main>
-
+<div id="page"><!-- baked --><header><p class="who"><b>Shumtugle</b><a href="https://github.com/Shumtugle">GitHub</a></p><h1>What should your phone do?</h1><div class="pick" role="group" aria-label="Choose what to show"><button type="button" aria-pressed="false" data-for="read">Read and listen</button><button type="button" aria-pressed="false" data-for="day">Get through the day</button><button type="button" aria-pressed="false" data-for="web">Find things out</button><button type="button" aria-pressed="false" data-for="play">Play</button></div></header><main><details name="ask" id="hora" data-for="read" style="--bg:#35121d;--fg:#f8dcc8" open><summary><span class="ask">Read to me, in a voice I would pick.</span> <span class="name">Hora</span></summary><div class="answer"><div class="words"><p>Eight voices, each with a face and a name. They read books and new messages aloud, speak the turns on the road, and make audiobooks overnight while the phone charges. Hearing, voices and the optional model all run on the phone.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/hora/">Get it</a><a href="https://github.com/Shumtugle/hora">Source</a></p><p class="facts">Version 1.9.5, <time datetime="2026-12-07">7 December 2026</time></p></div><div class="pic tall"><img src="shots/hora.webp" width="540" height="1261" alt="Hora"></div></div></details><details name="ask" id="hark" data-for="read" style="--bg:#e0a02f;--fg:#1d1404"><summary><span class="ask">Remember where I stopped listening.</span> <span class="name">Hark</span></summary><div class="answer"><div class="words"><p>A player for lectures, audiobooks and talks. It opens a folder instead of a library, and keeps your place in every file separately.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/hark/">Get it</a></p><p class="facts">Version 2.9.9, <time datetime="2026-10-13">13 October 2026</time></p></div><div class="pic tall"><img src="shots/hark.webp" width="540" height="1261" alt="Hark" loading="lazy"></div></div></details><details name="ask" id="bookbinder" data-for="read" style="--bg:#c74117;--fg:#fff6ea"><summary><span class="ask">Make a book out of a folder of chapters.</span> <span class="name">Bookbinder</span></summary><div class="answer"><div class="words"><p>An audiobook player for plain folders of sound files, with the chapters in the order their numbers say. To find a place, pull up a drum of five-second ticks: exact near the finger, quick further off.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/bookbinder/">Get it</a></p><p class="facts">Version 0.8.1, <time datetime="2026-11-15">15 November 2026</time></p></div><div class="pic square"><img src="shots/bookbinder.webp" width="192" height="192" alt="Bookbinder" loading="lazy"></div></div></details><details name="ask" id="magpie" data-for="read" style="--bg:#e9e4d8;--fg:#131a2b"><summary><span class="ask">Bring me the good stuff, translated.</span> <span class="name">Magpie</span></summary><div class="answer"><div class="words"><p>Technical sites in one stream, newest first, each piece once. A piece in another language reads translated in place, and English into Russian runs on the phone itself, without the network.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/magpie/">See it running</a><a href="https://github.com/Shumtugle/magpie">Source</a></p><p class="facts">Version 0.1.12, <time datetime="2026-12-07">7 December 2026</time></p></div><div class="pic square"><img src="shots/magpie.webp" width="384" height="384" alt="Magpie" loading="lazy"></div></div></details><details name="ask" id="meno" data-for="day" style="--bg:#4a3a1f;--fg:#f6e8c8"><summary><span class="ask">Show me the day without opening anything.</span> <span class="name">Meno</span></summary><div class="answer"><div class="words"><p>A glass card on the home screen: clock, date, weather, battery. The clock here keeps your time.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/meno/">Get it</a></p><p class="facts">Version 2.5.1, <time datetime="2026-11-28">28 November 2026</time></p></div><div class="pic demo"><div class="clock" role="img" aria-label="A clock showing your time"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="94"/><path d="M0-88V-78" transform="rotate(0)"/><path d="M0-88V-78" transform="rotate(30)"/><path d="M0-88V-78" transform="rotate(60)"/><path d="M0-88V-78" transform="rotate(90)"/><path d="M0-88V-78" transform="rotate(120)"/><path d="M0-88V-78" transform="rotate(150)"/><path d="M0-88V-78" transform="rotate(180)"/><path d="M0-88V-78" transform="rotate(210)"/><path d="M0-88V-78" transform="rotate(240)"/><path d="M0-88V-78" transform="rotate(270)"/><path d="M0-88V-78" transform="rotate(300)"/><path d="M0-88V-78" transform="rotate(330)"/><path class="h" d="M0 10V-50"/><path class="m" d="M0 12V-76"/><path class="s" d="M0 18V-80"/><circle class="pin" r="4"/></svg><p><b class="hm">10:10</b><span class="dm">Today</span></p></div></div></div></details><details name="ask" id="pastille" data-for="day" style="--bg:#b7a4ea;--fg:#1c1236"><summary><span class="ask">Stop me typing the same six phrases.</span> <span class="name">Pastille</span></summary><div class="answer"><div class="words"><p>A line of glass on the home screen: one tap puts a phrase on the clipboard, and no window opens. These copy too. Try one.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/pastille/">Get it</a><a href="https://github.com/Shumtugle/pastille">Source</a></p><p class="facts">Version 1.4, <time datetime="2026-11-25">25 November 2026</time></p></div><div class="pic demo"><div class="pills"><button type="button">On my way.</button><button type="button">Done, everything checked.</button><button type="button">Running ten minutes late.</button><button type="button">Call you back in an hour.</button><button type="button">Got it, thank you.</button><button type="button">Can’t talk, please write.</button><p class="said" role="status"></p></div></div></div></details><details name="ask" id="hwt-machine" data-for="day" style="--bg:#16275c;--fg:#f5e6bd"><summary><span class="ask">Put a night tram on my wrist.</span> <span class="name">hwt-machine</span></summary><div class="answer"><div class="words"><p>Watch faces for a 408×480 band, written as short descriptions and built by a small machine that checks each file by drawing it back. Each comes in English, Russian and Finnish.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/hwt-machine/">See it running</a><a href="https://github.com/Shumtugle/hwt-machine">Source</a></p><p class="facts"><time datetime="2026-11-13">13 November 2026</time></p></div><div class="pic wide"><img src="shots/watch.webp" width="1000" height="388" alt="hwt-machine" loading="lazy"></div></div></details><details name="ask" id="jot" data-for="day" style="--bg:#a9cf52;--fg:#14220a"><summary><span class="ask">Fix this photo before I send it.</span> <span class="name">Jot</span></summary><div class="answer"><div class="words"><p>A compact editor for quick, real work: draw, crop, add text and shapes, adjust colour, cut things out, combine pictures, save.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/jot/try.html">Try it here</a><a href="https://shumtugle.github.io/jot/">Get it</a></p><p class="facts">Version 3.327.0</p></div><div class="pic wide"><img src="shots/jot.webp" width="1000" height="385" alt="Jot" loading="lazy"></div></div></details><details name="ask" id="ellipse" data-for="day" style="--bg:#211e18;--fg:#f0c76a"><summary><span class="ask">Let me carve my own icons.</span> <span class="name">Ellipse</span></summary><div class="answer"><div class="words"><p>A home screen that is also a workshop: icons cut from wood, steel, silk and glass, ten clock faces, a wallpaper factory, and a status strip of its own.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/ellipse/">Get it</a></p><p class="facts">Version 2.18.3</p></div><div class="pic wide"><img src="shots/ellipse.webp" width="676" height="340" alt="Ellipse" loading="lazy"></div></div></details><details name="ask" id="fama" data-for="web" style="--bg:#aa3723;--fg:#fff0e2"><summary><span class="ask">Put every meeting on one board.</span> <span class="name">Fama</span></summary><div class="answer"><div class="words"><p>One board for meetings announced in many channels. Share a channel to Fama once, and whatever it announces stands on one board, by day and by hour, with the book and the place.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/fama/">Get it</a></p><p class="facts">Version 0.3.5, <time datetime="2026-10-07">7 October 2026</time></p></div><div class="pic square"><img src="shots/fama.webp" width="384" height="384" alt="Fama" loading="lazy"></div></div></details><details name="ask" id="saule" data-for="web" style="--bg:#1c2a63;--fg:#ffd98a"><summary><span class="ask">Browse, then forget.</span> <span class="name">Saule</span></summary><div class="answer"><div class="words"><p>A browser that forgets by default, and agrees to remember only where you say so, one site at a time.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/saule/">Get it</a></p><p class="facts">Version 7.7.5, <time datetime="2026-09-14">14 September 2026</time></p></div><div class="pic square"><img src="shots/saule.webp" width="760" height="950" alt="Saule" loading="lazy"></div></div></details><details name="ask" id="nixie" data-for="web" style="--bg:#f3ae1f;--fg:#1b130a"><summary><span class="ask">Give me a browser with nothing bolted on.</span> <span class="name">Nixie</span></summary><div class="answer"><div class="words"><p>Built with the platform and nothing else: one bar, one button, and screens of its own for everything a browser keeps.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/nixie/">Get it</a></p><p class="facts">Version 0.78.4, <time datetime="2026-09-21">21 September 2026</time></p></div><div class="pic square"><img src="shots/nixie.webp" width="400" height="400" alt="Nixie" loading="lazy"></div></div></details><details name="ask" id="skydysh" data-for="play" style="--bg:#f0924a;--fg:#2c0f2c"><summary><span class="ask">Take me for a drive by the sea.</span> <span class="name">Skydysh</span></summary><div class="answer"><div class="words"><p>Races through an open seaside town grown from one seed: streets, a canal, the road out over the pass, and people who live there. The view from the moving car runs on its page.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/skydysh/">See it running</a><a href="https://github.com/Shumtugle/skydysh">Source</a></p><p class="facts">Version 1.6.47, <time datetime="2026-12-17">17 December 2026</time></p></div><div class="pic tall"><img src="shots/skydysh.webp" width="548" height="1280" alt="Skydysh" loading="lazy"></div></div></details><details name="ask" id="scoorohot78" data-for="play" style="--bg:#aeb53a;--fg:#1a200b"><summary><span class="ask">Give me a road that never ends.</span> <span class="name">Scoorohot&#39;78</span></summary><div class="answer"><div class="words"><p>A retro race that is never the same twice: seven countries, traffic both ways, forks, police, weather, night. Slide a finger to steer, drag down to brake.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/scoorohot/">Get it</a></p><p class="facts">Version 1.2</p></div><div class="pic tall"><img src="shots/scoorohot.webp" width="432" height="960" alt="Scoorohot&#39;78" loading="lazy"></div></div></details><details name="ask" id="amalgam" data-for="play" style="--bg:#020204;--fg:#e2d3ff"><summary><span class="ask">Grow a crystal in the dark.</span> <span class="name">Amalgam</span></summary><div class="answer"><div class="words"><p>A slow puzzle about a crystal growing in a black liquid: look, pluck, sink, circle and cut, and the world answers in colour and sound instead of numbers. The water on its page is the game&#39;s own, running live.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/amalgam/">See it running</a><a href="https://github.com/Shumtugle/amalgam">Source</a></p><p class="facts">Version 1.3, <time datetime="2026-10-18">18 October 2026</time></p></div><div class="pic square"><img src="shots/amalgam.webp" width="560" height="640" alt="Amalgam" loading="lazy"></div></div></details><details name="ask" id="hazna" data-for="play" style="--bg:#d9caa8;--fg:#4a2107"><summary><span class="ask">Hand me a treasury to sort.</span> <span class="name">Hazna</span></summary><div class="answer"><div class="words"><p>Every gem into its own sack, and the sacks are cut to the count of the stones, so nothing fits by accident.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/hazna/play.html">Try it here</a><a href="https://shumtugle.github.io/hazna/">Get it</a><a href="https://github.com/Shumtugle/hazna">Source</a></p><p class="facts">Version 2.0.0, <time datetime="2026-10-17">17 October 2026</time></p></div><div class="pic square"><img src="shots/hazna.webp" width="620" height="911" alt="Hazna" loading="lazy"></div></div></details><details name="ask" id="hopper" data-for="play" style="--bg:#43207e;--fg:#efe2ff"><summary><span class="ask">Let me see the world from inside a drop.</span> <span class="name">Hopper</span></summary><div class="answer"><div class="words"><p>The drop never stops bouncing; all you choose is where the next bounce lands. Over a black liquid, onto floating floors of bismuth, past a lilac rival racing you to the gate.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/hopper/">See it running</a><a href="https://github.com/Shumtugle/hopper">Source</a></p><p class="facts">Version 1.7.1, <time datetime="2026-10-20">20 October 2026</time></p></div><div class="pic square"><img src="shots/hopper.webp" width="640" height="999" alt="Hopper" loading="lazy"></div></div></details><details name="ask" id="clepsydra" data-for="play" style="--bg:#d2dfd4;--fg:#10402f"><summary><span class="ask">Let me pour the rain out.</span> <span class="name">Clepsydra</span></summary><div class="answer"><div class="words"><p>A round glass flask with a maze inside. Rain falls into the neck; turn the flask with one finger and let the water out in one long pour.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/clepsydra/">Get it</a></p><p class="facts">Version 1.01</p></div><div class="pic square"><img src="shots/clepsydra.webp" width="700" height="700" alt="Clepsydra" loading="lazy"></div></div></details><details name="ask" id="cat-piano" data-for="play" style="--bg:#f2a08f;--fg:#3b1210"><summary><span class="ask">Play me something new. Let the cat do it.</span> <span class="name">Cat Piano</span></summary><div class="answer"><div class="words"><p>A cat, a panda, a fox and a small dinosaur take turns at the keys. The music is written while they play, and no two pieces are alike.</p><p class="acts"><a class="main" href="https://shumtugle.github.io/catpiano/">Get it</a></p><p class="facts">Version 1.04</p></div><div class="pic tall"><img src="shots/catpiano.webp" width="448" height="876" alt="Cat Piano" loading="lazy"></div></div></details></main><footer><p>Every one of these began as a sentence. A model wrote the code, and the argument went on until the thing behaved.</p><p>Last to change: <a href="#skydysh">Skydysh</a>, 17 December 2026. <a href="line.html">There is also a small game</a>.</p></footer><!-- /baked --></div>
+<script src="render.js"></script>
 <script>
-(function(){
-'use strict';
-/* Fibre colour code, 1–12; fibres 13–24 repeat it with a black tracer
-   (the black fibre gets a white one). A project keeps its fibre for good. */
-var FIBER=[
-  ['Blue','#2E6FE8'],['Orange','#F08A24'],['Green','#2FA84F'],['Brown','#8A5A2B'],
-  ['Slate','#7C8794'],['White','#E8EAEE'],['Red','#E04B4B'],['Black','#5A6270'],
-  ['Yellow','#E3C23C'],['Violet','#8B6FE0'],['Rose','#E2607F'],['Aqua','#3FC7C0']
-];
-var FALLBACK='NAME: Shumtugle\nROLE: Vibecoding\nGITHUB: https://github.com/Shumtugle\n---\n'+
-  'page.txt did not load. Served from GitHub Pages it will; opened as a bare file it will not.';
-var VER=/^v?\d+(\.\d+)+$/i, FRESH_DAYS=14;
+{
+  const box = document.getElementById('page');
+  const all = s => [...box.querySelectorAll(s)];
+  let pick = '';
 
-function parse(raw){
-  var blocks=raw.replace(/\r/g,'').split(/^===\s*$/m);
-  function head(b){
-    var i=b.indexOf('\n---'),h=i<0?b:b.slice(0,i),body=i<0?'':b.slice(i+4);
-    var o={links:[],body:body.replace(/^\n+/,'').replace(/\s+$/,'')};
-    h.split('\n').forEach(function(ln){
-      var m=ln.match(/^([A-Z]+):\s*(.*)$/); if(!m)return;
-      if(m[1]==='LINK'){var q=m[2].split('|');if(q.length>1)o.links.push({label:q[0].trim(),url:q[1].trim()});}
-      else o[m[1].toLowerCase()]=m[2].trim();
-    });
-    return o;
-  }
-  var about=head(blocks[0]||''),ps=[];
-  for(var i=1;i<blocks.length;i++){
-    var b=head(blocks[i]); if(!b.title)continue;
-    b.parts=[];
-    (b.meta||'').split('·').map(function(x){return x.trim();}).filter(Boolean).forEach(function(x){
-      if(!b.version&&VER.test(x))b.version=x.charAt(0).toLowerCase()==='v'?x:'v'+x;
-      else if(!/^android$/i.test(x))b.parts.push(x);   /* nearly everything is for Android: saying so on every row is noise */
-    });
-    var n=parseInt(b.fiber,10); b.fib=n>0?n:ps.length+1;
-    var k=(b.kind||'').toLowerCase();
-    b.toy=k?k==='toy':/\b(game|music|toy)\b/i.test(b.meta||'');
-    b.retired=/retired|archived/i.test(b.status||'');
-    var d=parseInt(b.daily,10);
-    b.rank=d>0?d:(/^(yes|true|1)$/i.test(b.featured||'')?0.5:0);
-    b.date=/^\d{4}-\d{2}-\d{2}$/.test(b.updated||'')?new Date(b.updated+'T12:00:00'):null;
-    b.paras=(b.body||'').split(/\n\s*\n/).map(function(t){return t.trim();}).filter(Boolean);
-    b.short=b.line||(b.paras[0]||'').split(/(?<=[.!?])\s/)[0];
-    b.idx=ps.length; ps.push(b);
-  }
-  return {about:about,projects:ps};
-}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function paint(node,p){
-  var n=p.fib-1,f=FIBER[n%12],tr=n>=12&&n<24;
-  node.style.setProperty('--f',f[1]);
-  if(tr){node.classList.add('tracer');node.style.setProperty('--tr',f[0]==='Black'?'#E8EAEE':'#0B0D10');}
-  return f[0]+(tr?(f[0]==='Black'?'/White':'/Black'):'');
-}
-function ago(d){
-  var days=Math.round((Date.now()-d.getTime())/864e5);
-  if(days<=0)return 'today'; if(days===1)return 'yesterday';
-  if(days<31)return days+' days ago';
-  return d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
-}
-function when(p){
-  if(!p.date)return null;
-  var fresh=(Date.now()-p.date.getTime())/864e5<=FRESH_DAYS;
-  var w=el('span','when'+(fresh?' fresh':''),ago(p.date)); w.title='updated '+p.updated; return w;
-}
-function isGit(u){return /^https:\/\/github\.com\//.test(u||'');}
-
-function card(p){
-  var c=el('article','card'); paint(c,p);
-  var top=el('div','c-top'); top.appendChild(el('h3',null,p.title));
-  if(p.version)top.appendChild(el('span','ver',p.version));
-  c.appendChild(top);
-  if(p.parts.length)c.appendChild(el('p','kind',p.parts.join(' · ')));
-  if(p.paras[0])c.appendChild(el('p','txt',p.paras[0]));
-  var bot=el('div','c-bot'),acts=el('div','acts');
-  if(p.url){var a=el('a','go',isGit(p.url)?'Source →':'Open →');a.href=p.url;a.rel='noopener';acts.appendChild(a);}
-  if(p.source&&p.source!==p.url){var s=el('a','go sec','Source');s.href=p.source;s.rel='noopener';acts.appendChild(s);}
-  bot.appendChild(acts); var w=when(p); if(w)bot.appendChild(w);
-  c.appendChild(bot); return c;
-}
-function port(p){
-  var li=el('li',p.toy?'toy':'tool');
-  var a=el('a','port'); a.href=p.url||'#'; a.rel='noopener';
-  var colour=paint(a,p);
-  var jack=el('span','jack'); jack.title='Fibre '+p.fib+' · '+colour; a.appendChild(jack);
-  var m=el('span','p-main'),nm=el('span','p-name',p.title);
-  if(p.parts.length)nm.appendChild(el('small',null,p.parts.join(' · ')));
-  m.appendChild(nm); if(p.short)m.appendChild(el('span','p-line',p.short)); m.style.display='flex'; m.style.flexDirection='column';
-  a.appendChild(m);
-  var side=el('span','p-side'); if(p.version)side.appendChild(el('span','ver',p.version));
-  var w=when(p); if(w)side.appendChild(w); a.appendChild(side);
-  li.appendChild(a); return li;
-}
-
-function render(d){
-  var a=d.about,ps=d.projects;
-  document.getElementById('v-name').textContent=a.name||'Untitled';
-  document.getElementById('v-role').textContent=a.role||'';
-  document.title=a.name||'Projects';
-  var bio=document.getElementById('v-bio'); bio.innerHTML='';
-  (a.body||'').split(/\n\s*\n/).forEach(function(t){if(t.trim())bio.appendChild(el('p','bio',t.trim()));});
-  var L=document.getElementById('v-links'); L.innerHTML='';
-  if(a.github)a.links.unshift({label:'GitHub',url:a.github});
-  a.links.forEach(function(l){var x=el('a',null,l.label);x.href=l.url;x.rel='noopener';L.appendChild(x);});
-
-  var live=ps.filter(function(p){return !p.retired;}), old=ps.filter(function(p){return p.retired;});
-
-  var daily=live.filter(function(p){return p.rank>0;}).sort(function(x,y){return x.rank-y.rank;});
-  var D=document.getElementById('v-daily'); D.innerHTML='';
-  if(!daily.length)document.getElementById('daily').hidden=true;
-  daily.forEach(function(p){D.appendChild(card(p));});
-
-  /* The panel lists everything still alive, freshest first; undated ones keep file order at the end. */
-  var all=live.slice().sort(function(x,y){
-    if(x.date&&y.date)return y.date-x.date; if(x.date)return -1; if(y.date)return 1; return x.idx-y.idx;
+  /* Opening one band closes another above it; keep the one under the finger where it was. */
+  box.addEventListener('click', e => {
+    const s = e.target.closest('summary');
+    if (s) {
+      e.preventDefault();
+      const d = s.parentNode, open = !d.open, y = s.getBoundingClientRect().top;
+      all('details[open]').forEach(x => { x.open = false; });
+      d.open = open;
+      window.scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' });
+      if (open) history.replaceState(null, '', '#' + d.id);
+      return;
+    }
+    const b = e.target.closest('.pick button');
+    if (b) {
+      pick = pick === b.dataset.for ? '' : b.dataset.for;
+      show();
+      return;
+    }
+    const p = e.target.closest('.pills button');
+    if (p) copy(p);
   });
-  var P=document.getElementById('v-panel'); P.innerHTML='';
-  if(!all.length)P.outerHTML='<div class="empty">Nothing listed yet. Add a block to page.txt.</div>';
-  all.forEach(function(p){P.appendChild(port(p));});
-  document.getElementById('v-count').textContent='· '+all.length;
 
-  var tools=all.filter(function(p){return !p.toy;}).length,toys=all.length-tools;
-  var T=document.getElementById('v-tabs'); T.innerHTML='';
-  if(tools&&toys){
-    [['all','All',all.length],['tool','Tools',tools],['toy','Toys',toys]].forEach(function(t){
-      var b=el('button',null,t[1]); b.type='button'; b.appendChild(el('b',null,String(t[2])));
-      b.setAttribute('aria-pressed',t[0]==='all'?'true':'false');
-      b.onclick=function(){
-        if(t[0]==='all')P.removeAttribute('data-f'); else P.setAttribute('data-f',t[0]);
-        Array.prototype.forEach.call(T.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
-      };
-      T.appendChild(b);
-    });
-  }else T.hidden=true;
-
-  var E=document.getElementById('v-earlier'); E.innerHTML='';
-  if(old.length){
-    var det=el('details','earlier'); det.appendChild(el('summary',null,'Earlier · '+old.length));
-    var ul=el('ul','panel'); old.forEach(function(p){ul.appendChild(port(p));}); det.appendChild(ul); E.appendChild(det);
+  function show() {
+    all('.pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.for === pick)));
+    const shown = all('details').filter(d => !(d.hidden = !!pick && d.dataset.for !== pick));
+    all('details').forEach(d => { d.open = d === shown[0]; });
   }
-  document.getElementById('v-foot').textContent=(a.name||'')+' · '+new Date().getFullYear();
-}
 
-fetch('page.txt',{cache:'no-cache'})
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
-  .then(function(t){render(parse(t));})
-  .catch(function(){render(parse(FALLBACK));});
-})();
+  async function copy(p) {
+    const said = p.parentNode.querySelector('.said');
+    try {
+      await navigator.clipboard.writeText(p.textContent);
+      said.textContent = 'Copied. Paste it anywhere.';
+      p.classList.add('on');
+      setTimeout(() => p.classList.remove('on'), 900);
+    } catch (e) {
+      said.textContent = 'This browser did not let the page copy.';
+    }
+  }
+
+  function tick() {
+    const c = box.querySelector('.clock');
+    if (!c || !c.closest('details').open) return;
+    const t = new Date(), s = t.getSeconds(), m = t.getMinutes() + s / 60, h = t.getHours() % 12 + m / 60;
+    const turn = (q, a) => c.querySelector(q).setAttribute('transform', 'rotate(' + a + ')');
+    turn('.h', h * 30); turn('.m', m * 6); turn('.s', s * 6);
+    c.querySelector('.hm').textContent = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    c.querySelector('.dm').textContent = t.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  setInterval(tick, 1000);
+  box.addEventListener('toggle', tick, true);
+
+  function go() {
+    const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!d || d.tagName !== 'DETAILS') return;
+    if (d.hidden) { pick = ''; show(); }
+    all('details').forEach(x => { x.open = x === d; });
+    d.scrollIntoView();
+  }
+  window.addEventListener('hashchange', go);
+  go();
+
+  /* The text file is the source: if it is newer than the markup above, it wins. */
+  const baked = box.innerHTML;
+  fetch('page.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+    const was = document.createElement('div'), now = document.createElement('div');
+    now.innerHTML = page.html(t);
+    was.innerHTML = baked;
+    [was, now].forEach(x => x.querySelectorAll('details').forEach(d => { d.open = false; }));
+    if (was.textContent !== now.textContent || was.querySelectorAll('[href]').length !== now.querySelectorAll('[href]').length) {
+      box.innerHTML = page.html(t);
+      go();
+    }
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>

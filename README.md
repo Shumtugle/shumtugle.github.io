@@ -1,48 +1,42 @@
 # shumtugle.github.io
 
-Personal page. Content lives in `page.txt`, nothing else needs touching.
+Personal page. Everything it says lives in `page.txt`; nothing else needs touching.
+
+The page asks one question and answers it with a list of wishes. A tap on a wish opens the thing that grants it.
 
 ## How to add a project
 
-Open `page.txt`, scroll to the bottom, add:
+Put a block into `page.txt` where it should stand. Order in the file is order on the page.
 
 ```
 ===
 TITLE: Name
-META: android · kind · v1.2.3
+ASK: What a person would say, in one short sentence.
+FOR: day
+META: android · v1.2.3
 URL: https://…
-FIBER: 13
 UPDATED: 2026-10-15
+BAND: #16275c #f5e6bd
+SHOT: name.webp 540 1261
 ---
-One or two sentences. A blank line starts a new paragraph.
+Two or three sentences: what it does.
 ```
 
-1. `===` on its own line separates blocks.
-2. The first block is the About section — same grammar, no `TITLE:`.
-3. `---` on its own line separates the header from the text.
-4. Everything except `TITLE:` can be left out.
-5. `LINK: Label | https://…` in the first block adds a link next to GitHub.
+- `===` on its own line separates blocks, `---` separates the header from the text. The first block is the head and the foot of the page.
+- `ASK:` is the line in large type. Without it the title stands there.
+- `FOR:` is one of the groups named in the first block.
+- `META:` only the part that looks like a version is shown.
+- `URL:` is the project page, `SOURCE:` the code, `PLAY:` a version that runs in the browser.
+- `LIVE: yes` when something runs on the project page: the button says so.
+- `BAND:` is two colours, ground and text. Take them from the project's own look and keep the text easy to read.
+- `SHOT:` is a picture in `shots/`, then its width and height. Up to 1000 px wide, WebP.
 
-Optional fields:
-
-- `META:` — words joined by `·`. A part that looks like a version (`v2.9.9`, `1.04`) becomes the version badge; the rest is the kind line (`android` is left out, nearly everything is).
-- `URL:` — the project page. A GitHub address is labelled *Source*.
-- `SOURCE:` — a second link to the code, when `URL:` is a page.
-- `LINE:` — one sentence for the row in *Everything*. Without it, the first sentence of the text.
-- `DAILY:` — a number: the project goes into *In daily use* as a large card, in that order (1 first). Keep it to the few apps actually in use.
-- `FIBER:` — the fibre number, given once and kept. It sets the colour by the fibre code: 1–12 plain, 13–24 the same colours with a black tracer. Without it the number follows the block's position.
-- `UPDATED:` — `YYYY-MM-DD` of the last release. Shows how long ago; within two weeks a live dot. *Everything* is sorted by it, freshest first.
-- `KIND: tool` or `KIND: toy` — which tab the row sits under. Without it, a `game` or `music` in `META:` makes it a toy.
-- `STATUS: retired` — the project leaves *Everything* and waits under *Earlier*.
-
-Every live project has a row in *Everything*, the daily ones too. The large card shows only the first paragraph of the text; the full story belongs on the project's own page.
-
-Block order is the order on the page. Reordering no longer recolours anything: a card that has `FIBER:` keeps its colour wherever it stands.
-
-A minute after the commit the page is updated. If it still looks old, that is the CDN cache, not a failed upload.
+A minute after the commit the page is updated.
 
 ## Files
 
-- `index.html` — layout and styles. Rarely changes.
-- `line.html` — the small game, on a page of its own.
-- `page.txt` — everything you actually edit.
+- `page.txt` is what you edit.
+- `render.js` turns it into the page.
+- `index.html` holds the styles, the behaviour and a copy of the list for readers without scripts. `node bake.js` refreshes that copy.
+- `shots/` pictures, `fonts/` the typeface with its licence.
+- `line.html` is the small game.
