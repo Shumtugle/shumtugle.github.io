@@ -11,7 +11,7 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0d0708;color:#f3dcc0;font:18px/1.4 Big,"Trebuchet MS",system-ui,sans-serif}
-#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
 #line{position:absolute;left:0;right:0;bottom:27%;text-align:center;font-size:21px;font-weight:500;text-shadow:0 2px 0 #0d0708,0 0 12px #0d0708;opacity:0;transition:opacity .35s;pointer-events:none;padding:0 20px}
 #line.on{opacity:1}
@@ -19,12 +19,14 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 #gate[hidden]{display:none}
 h1{margin:0;font-weight:700;font-size:64px;line-height:.9;letter-spacing:-.045em}
 #gate p{margin:0;max-width:25em;font-size:19px}
+@media(max-aspect-ratio:13/10){#gate{align-content:start;padding:76px 20px 0;background:linear-gradient(180deg,rgba(13,7,8,.93),rgba(13,7,8,.7) 55%,rgba(13,7,8,0) 85%)}h1{font-size:54px}#line{bottom:19%;font-size:19px}}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 #go{background:#f0803c;color:#1a0c08;border:0;border-radius:6px;font-weight:700;font-size:20px;min-height:54px;padding:6px 28px}
 #mute{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;min-width:48px;min-height:48px;text-decoration:underline;text-underline-offset:.2em;opacity:.8}
 .show #gate,.show #mute,.show #line,.show #back,#back[hidden]{display:none}
 .show #view{pointer-events:none}
 #back{position:absolute;left:14px;top:10px;background:none;border:0;color:inherit;min-width:48px;min-height:48px;text-decoration:underline;text-underline-offset:.2em;opacity:.8}
+#back,#mute{z-index:3}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style>
 </head>
@@ -149,7 +151,7 @@ function ground(x, z) {
 const HEARTH = [0, -.35, .5];
 const COOL = [[0, .5, 23.4, 60, [130, 172, 230]], [-8.6, 1, 8.9, 13, [120, 164, 220]], [8.6, 1, 12.8, 13, [120, 164, 220]]];
 const LOW = [[0, -1.42, 5.3], [0, -1.42, 10.4], [0, -1.42, 15.5]];
-let W = 400, H = 200, VH = 160, F = 250, CY = 74, px = 2, SW = 800, SH = 400, turned = false;
+let W = 400, H = 200, VH = 160, F = 250, CY = 74, px = 2, SW = 800, SH = 400, slim = false;
 let base, warm, flat, depth, frame, buf;
 function lit(p, n, L, power, soft) {
   const x = L[0] - p[0], y = L[1] - p[1], z = L[2] - p[2], d = Math.hypot(x, y, z), c = (x * n[0] + y * n[1] + z * n[2]) / d;
@@ -159,11 +161,11 @@ function lit(p, n, L, power, soft) {
   return power * (c * .85 + .15) / (soft + d * d);
 }
 function build() {
-  const w = innerWidth, h = innerHeight; turned = h > w && !idle; SW = turned ? h : w; SH = turned ? w : h;
-  const st = $('#stage'); st.style.width = SW + 'px'; st.style.height = SH + 'px'; st.style.transform = turned ? 'translateX(' + w + 'px) rotate(90deg)' : 'none';
+  SW = innerWidth; SH = innerHeight;
   const dpr = devicePixelRatio || 1; px = Math.max(1, Math.round(SH * dpr / 280)) / dpr; W = Math.min(720, Math.round(SW / px)); H = Math.round(W * SH / SW);
   view.width = W; view.height = H; g.imageSmoothingEnabled = false;
-  const slim = W < H * 1.3; VH = Math.round(H * (slim ? .85 : .79)); F = Math.max(W * .56, VH * 1.3); CY = Math.round(VH * (slim ? .63 : .45));
+  slim = W < H * 1.3; VH = Math.round(H * (slim ? .85 : .79)); F = slim ? W * 1.02 : Math.max(W * .56, VH * 1.3);   /* a narrow view looks wider, so nobody stands out of sight */
+  CY = Math.round(VH * (slim ? idle ? .63 : .5 : .45));
   const N = W * VH; base = new Uint8ClampedArray(N * 3); warm = new Uint8ClampedArray(N * 3); flat = new Uint8ClampedArray(N * 3); depth = new Float32Array(N);
   frame = g.createImageData(W, VH); buf = frame.data; buf.fill(255);
   for (let j = 0, i = 0; j < VH; j++) for (let k = 0; k < W; k++, i++) {
@@ -332,7 +334,7 @@ function enter() {
   const d = DOORS[S.night < 3 ? 0 : Math.random() * 3 | 0], tough = S.night < 2 ? 1 : 1 + (Math.random() < .5) + (S.night > 3 && Math.random() < .4);
   S.men.push({ x: d.from[0] + rnd(-.4, .4), z: d.from[1], path: d.via.map(p => [...p]), v: rnd(1.5, 1.95) + S.night * .07, step: rnd(0, 1), left: tough, mode: 'walk', t: 0, heat: 0, flash: -9, dx: 0, dz: -1 });
 }
-function spot(m) { const free = SPOTS.filter(s => !S.men.some(o => o !== m && o.goal === s)); m.goal = pickOne(free.length ? free : SPOTS); route(m, m.goal[0], m.goal[1]); }
+function spot(m) { const near = SPOTS.filter(s => Math.abs(s[0]) / s[1] < W / 2 / F - .08), free = near.filter(s => !S.men.some(o => o !== m && o.goal === s)); m.goal = pickOne(free.length ? free : near); route(m, m.goal[0], m.goal[1]); }
 /* pillars stand in two rows: cross a row only halfway between them */
 function route(m, x, z) { const side = q => q < -3.3 ? -1 : q > 3.3 ? 1 : 0; m.path = []; if (side(m.x) !== side(x)) { const gaps = [8, 13.2, 18.2], q = gaps.reduce((a, b) => Math.abs(b - m.z) < Math.abs(a - m.z) ? b : a); m.path.push([m.x, q], [x, q]); } m.path.push([x, z]); }
 function start() {
@@ -435,8 +437,8 @@ function paws() {
 }
 let last = 0; function loop(ms) { requestAnimationFrame(loop); if (idle && (!seen || ms - last < 30)) return; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; tick(dt); draw(); }
 
-/* ---------- hands on; a phone held upright gets the hall lying on its side ---------- */
-function where(e) { const x = turned ? e.clientY : e.clientX, y = turned ? innerWidth - e.clientX : e.clientY; return [x / SW * W, y / SH * H]; }
+/* ---------- hands on ---------- */
+const where = e => [e.clientX / SW * W, e.clientY / SH * H];
 view.addEventListener('pointerdown', e => { e.preventDefault(); if (ac && ac.state === 'suspended') ac.resume(); toss(...where(e)); });
 new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe($('#stage'));
 /* the page that shows the hall can hand it over to the visitor and take it back */
@@ -447,10 +449,7 @@ addEventListener('message', e => {
 });
 $('#back').addEventListener('click', () => window.parent.postMessage('close', '*'));
 dress();
-$('#go').addEventListener('click', () => {
-  start(); const r = document.documentElement;
-  if (matchMedia('(pointer:coarse)').matches && r.requestFullscreen) r.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {});
-});
+$('#go').addEventListener('click', start);
 $('#mute').addEventListener('click', () => { quiet = !quiet; if (out) out.gain.value = quiet ? 0 : .8; $('#mute').textContent = quiet ? 'Sound' : 'Mute'; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage('close', '*'); if (e.key !== ' ' || e.repeat || S.mode !== 'play') return; e.preventDefault(); const m = S.men.filter(m => m.left > 0).sort((a, b) => a.z - b.z)[0]; if (m) { const [x, y, s] = scr(m.x, ground3(m.x, m.z) + 1, m.z); toss(x, y); } });
 let again = 0; addEventListener('resize', () => { clearTimeout(again); again = setTimeout(build, 120); });

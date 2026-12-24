@@ -26,7 +26,6 @@ header{padding:calc(env(safe-area-inset-top,0px) + 14px) var(--side) 26px}
 .live h1{font-size:clamp(42px,12.4vw,108px)}
 .enter{display:inline-flex;align-items:center;min-height:52px;padding:8px 24px;border-radius:99px;background:#ff8a35;color:#1b0d07;font-weight:700;text-decoration:none}
 .live .pick{padding:20px var(--side) 22px}
-.live.playing .top{position:fixed;inset:0;height:auto;min-height:0;z-index:9;padding:0}
 .live.playing .top::after,.live.playing .top>:not(iframe){display:none}
 .who{display:flex;justify-content:space-between;align-items:center}
 .who a{padding:12px 0}
@@ -80,6 +79,7 @@ footer p:first-child{font-size:clamp(21px,3vw,30px);line-height:1.25;letter-spac
   h1{font-size:clamp(46px,6.2vw,124px);max-width:none;margin:clamp(6px,1vw,24px) 0 10px}
   .sub{font-size:clamp(20px,1.8vw,30px)}
   .live .top{height:clamp(430px,72vh,820px)}
+  .live.playing .top{position:fixed;inset:0;height:auto;min-height:0;z-index:9;padding:0}
   .live h1{font-size:clamp(46px,5.2vw,104px);max-width:8.2em}
   .live .top::after{background:linear-gradient(90deg,rgba(18,11,10,.86),rgba(18,11,10,.5) 36%,rgba(18,11,10,0) 60%)}
   main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -199,7 +199,8 @@ footer p:first-child{font-size:clamp(21px,3vw,30px);line-height:1.25;letter-spac
   lay();
   go();
 
-  /* The game at the head plays by itself; the button hands it over without leaving the page. */
+  /* The game at the head plays by itself; the button hands it over. On a phone it is played right there,
+     as the head of the page; on a wide screen it takes the whole window. */
   function stage() {
     const head = box.querySelector('.live');
     if (!head || head.querySelector('iframe')) return;
@@ -215,7 +216,7 @@ footer p:first-child{font-size:clamp(21px,3vw,30px);line-height:1.25;letter-spac
       if (!f.dataset.ready || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
       head.classList.add('playing');
-      document.body.style.overflow = 'hidden';
+      if (wide.matches) document.body.style.overflow = 'hidden'; else window.scrollTo({ top: 0, behavior: 'smooth' });
       f.contentWindow.postMessage('play', '*');
       f.focus();
     };
@@ -223,7 +224,6 @@ footer p:first-child{font-size:clamp(21px,3vw,30px);line-height:1.25;letter-spac
   window.addEventListener('message', e => {
     const f = box.querySelector('.live iframe');
     if (!f || e.source !== f.contentWindow || e.data !== 'close') return;
-    if (document.fullscreenElement) document.exitFullscreen();
     f.closest('.live').classList.remove('playing');
     document.body.style.overflow = '';
     f.contentWindow.postMessage('show', '*');
