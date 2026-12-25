@@ -137,15 +137,15 @@ SHOT: saule.webp 760 950
 A browser that forgets by default, and agrees to remember only where you say so, one site at a time.
 ===
 TITLE: Nixie
-ASK: Give me a browser with nothing bolted on.
+ASK: Turn this page into words I know.
 FOR: web
-META: android · browser · v0.78.4
+META: android · browser · v0.80.1
 URL: https://shumtugle.github.io/nixie/
-UPDATED: 2026-09-21
+UPDATED: 2026-12-25
 BAND: #f3ae1f #1b130a
 SHOT: nixie.webp 400 400
 ---
-Built with the platform and nothing else: one bar, one button, and screens of its own for everything a browser keeps.
+A small browser that translates a page when you ask, from fourteen languages into Russian or English. It does the work on the phone itself, so nothing you read is sent anywhere, and a second press gives the page its own words back.
 ===
 TITLE: Skydysh
 ASK: Take me for a drive by the sea.
