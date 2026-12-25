@@ -22,6 +22,19 @@ SHOT: hora.webp 540 1261
 ---
 Eight voices, each with a face and a name. They read books and new messages aloud, speak the turns on the road, and make audiobooks overnight while the phone charges. Hearing, voices and the optional model all run on the phone.
 ===
+TITLE: Skydysh
+ASK: Take me for a drive by the sea.
+FOR: play
+META: android · game · v1.6.47
+URL: https://shumtugle.github.io/skydysh/
+SOURCE: https://github.com/Shumtugle/skydysh
+LIVE: yes
+UPDATED: 2026-12-17
+BAND: #f0924a #2c0f2c
+SHOT: skydysh.webp 541 1194
+---
+Races through an open seaside town grown from one seed: streets, a canal, the road out over the pass, and people who live there. The view from the moving car runs on its page.
+===
 TITLE: Hark
 ASK: Remember where I stopped listening.
 FOR: read
@@ -146,19 +159,6 @@ BAND: #f3ae1f #1b130a
 SHOT: nixie.webp 400 400
 ---
 A small browser that translates a page when you ask, from fourteen languages into Russian or English. It does the work on the phone itself, so nothing you read is sent anywhere, and a second press gives the page its own words back.
-===
-TITLE: Skydysh
-ASK: Take me for a drive by the sea.
-FOR: play
-META: android · game · v1.6.47
-URL: https://shumtugle.github.io/skydysh/
-SOURCE: https://github.com/Shumtugle/skydysh
-LIVE: yes
-UPDATED: 2026-12-17
-BAND: #f0924a #2c0f2c
-SHOT: skydysh.webp 548 1280
----
-Races through an open seaside town grown from one seed: streets, a canal, the road out over the pass, and people who live there. The view from the moving car runs on its page.
 ===
 TITLE: Scoorohot'78
 ASK: Give me a road that never ends.
